@@ -1,0 +1,3522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RiffFlow">
+  <meta name="theme-color" content="#0B0E14">
+  <title>RiffFlow v2.0 — Guitare Électrique, Tablatures & Progression</title>
+
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="">
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="">
+
+  <!-- =====================================================================
+       DESIGN ÉPURÉ iOS DARK (APPLE MUSIC / GARAGEBAND STYLE — 100% AUTONOME)
+       ===================================================================== -->
+  <style>
+    :root {
+      --bg: #0B0E14;
+      --card: #151A24;
+      --card-elev: #1C2331;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #F8FAFC;
+      --text-sec: #94A3B8;
+      --muted: #64748B;
+      --coral: #FF4D6D;
+      --indigo: #6366F1;
+      --mint: #10B981;
+      --amber: #F59E0B;
+      --sky: #38BDF8;
+      --radius: 18px;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Barre supérieure translucide iOS */
+    .ios-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.84);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(var(--sat) + 10px) 14px 10px 14px;
+    }
+
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #FF4D6D 0%, #6366F1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(255, 77, 109, 0.32);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .v-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #A5B4FC;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-sec);
+      margin: 1px 0 0 0;
+    }
+
+    .top-toggles {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-toggle {
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--text-sec);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+    .pill-toggle:active { transform: scale(0.96); }
+    .pill-toggle.active-coral {
+      background: rgba(255, 77, 109, 0.16);
+      border-color: rgba(255, 77, 109, 0.45);
+      color: #FF8FA3;
+    }
+    .pill-toggle.active-mint {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6EE7B7;
+    }
+    .pill-toggle.active-amber {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.48);
+      color: #FCD34D;
+    }
+
+    /* Conteneur principal */
+    .main-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 14px calc(92px + var(--sab)) 14px;
+    }
+
+    /* Cartes iOS Dark */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--coral);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 2px 0 0 0;
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-sec);
+      line-height: 1.45;
+      margin: 4px 0 0 0;
+    }
+
+    /* Segmented Control iOS */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #0F131C;
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sec);
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+    .seg-btn.active {
+      background: var(--card-elev);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Boutons modernes */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 44px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); opacity: 0.92; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FF4D6D 0%, #6366F1 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(255, 77, 109, 0.28);
+    }
+    .btn-indigo { background: var(--indigo); color: #FFF; }
+    .btn-mint { background: var(--mint); color: #052E16; font-weight: 800; }
+    .btn-soft {
+      background: var(--card-elev);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+    .btn-sm {
+      padding: 7px 11px;
+      min-height: 34px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    /* Canvas Tablature 6 cordes */
+    #tab-canvas {
+      display: block;
+      width: 100%;
+      height: 184px;
+      border-radius: 14px;
+      background: #0D1119;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      touch-action: pan-y;
+      cursor: ew-resize;
+    }
+
+    .sheet-overview {
+      margin-top: 10px;
+      background: #0D1119;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      max-height: 210px;
+      overflow: auto;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: #CBD5E1;
+      white-space: pre;
+    }
+
+    /* Grille Téléprompteur + Accord Actif */
+    .player-split {
+      display: grid;
+      grid-template-columns: 1.55fr 0.95fr;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+    @media (max-width: 620px) {
+      .player-split { grid-template-columns: 1fr; }
+    }
+
+    .lyrics-box {
+      max-height: 235px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      padding-right: 4px;
+    }
+
+    .lyric-line {
+      padding: 9px 11px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      opacity: 0.42;
+      transition: all 0.18s ease;
+    }
+    .lyric-line.active {
+      opacity: 1;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+    }
+
+    .sec-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 77, 109, 0.16);
+      color: #FF8FA3;
+      margin-bottom: 6px;
+    }
+
+    .words-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      row-gap: 8px;
+      column-gap: 6px;
+    }
+
+    .word-token {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      min-height: 42px;
+      cursor: pointer;
+    }
+    .word-token.plain { min-height: 22px; }
+
+    .chord-chip {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #A5B4FC;
+      border: 1px solid rgba(99, 102, 241, 0.38);
+      margin-bottom: 3px;
+      transition: all 0.14s ease;
+    }
+    .chord-chip.power {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.42);
+    }
+    .chord-chip.pulse {
+      background: var(--coral);
+      color: #FFF;
+      border-color: #FFF;
+      transform: translateY(-2px) scale(1.08);
+      box-shadow: 0 4px 12px rgba(255, 77, 109, 0.45);
+    }
+
+    .word-txt {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .word-txt.lit {
+      color: #FCD34D;
+      font-weight: 800;
+    }
+
+    /* Sliders & Champs iOS */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #263042;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid var(--coral);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: #0E121B;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--indigo);
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sec);
+      margin-bottom: 5px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 480px) {
+      .grid-2-sm { grid-template-columns: 1fr; }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-coral { background: rgba(255, 77, 109, 0.16); color: #FF8FA3; }
+    .b-indigo { background: rgba(99, 102, 241, 0.18); color: #A5B4FC; }
+    .b-mint { background: rgba(16, 185, 129, 0.16); color: #6EE7B7; }
+    .b-amber { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
+    .b-slate { background: rgba(255, 255, 255, 0.07); color: var(--text-sec); }
+
+    /* Barre d'onglets iOS en bas (5 onglets) */
+    .ios-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(15, 19, 28, 0.88);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border-top: 1px solid var(--line);
+      padding: 6px 6px calc(6px + var(--sab)) 6px;
+    }
+
+    .tabbar-grid {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 3px 2px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .tab-item.active { color: var(--coral); }
+    .tab-item svg { width: 22px; height: 22px; }
+
+    /* Modale Bottom Sheet iOS & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-sheet {
+      background: var(--card);
+      border: 1px solid var(--line);
+      width: 100%;
+      max-width: 560px;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px calc(22px + var(--sab)) 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal-sheet { border-radius: 24px; padding-bottom: 20px; }
+    }
+
+    .ios-toast {
+      position: fixed;
+      top: calc(var(--sat) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 95;
+      background: rgba(28, 35, 49, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+    .ios-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Éléments interactifs Onglet Progresser */
+    .chord-dict-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+      gap: 7px;
+    }
+    .dict-pill {
+      padding: 9px 6px;
+      border-radius: 11px;
+      background: #0F131C;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .dict-pill.selected {
+      background: rgba(255, 77, 109, 0.18);
+      border-color: var(--coral);
+      color: #FF8FA3;
+    }
+
+    .beat-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #0E121B;
+      border: 2px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      transition: all 0.1s ease;
+    }
+    .beat-dot.on {
+      background: var(--coral);
+      border-color: #FFF;
+      color: #FFF;
+      transform: scale(1.12);
+      box-shadow: 0 0 14px rgba(255, 77, 109, 0.6);
+    }
+
+    .strum-step {
+      flex: 1;
+      min-width: 34px;
+      padding: 10px 4px;
+      border-radius: 12px;
+      background: #0E121B;
+      border: 1px solid var(--line);
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+    .strum-step.lit {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--mint);
+      transform: translateY(-3px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas caché pour générer l'icône Apple Touch 180x180 -->
+  <canvas id="icon-canvas" width="180" height="180" class="hidden"></canvas>
+
+  <!-- Sélecteurs de fichiers -->
+  <input id="file-importer" type="file" accept=".gp,.gp3,.gp4,.gp5,.xml,.musicxml,.txt,.tab,.cho,.json" class="hidden">
+  <input id="json-importer" type="file" accept=".json,application/json" class="hidden">
+
+  <!-- Notification Toast -->
+  <div id="ios-toast" class="ios-toast" role="status" aria-live="polite">Prêt 🎸</div>
+
+  <!-- =====================================================================
+       EN-TÊTE ÉPURÉ iOS (SANS BOUTON D'INSTALLATION IPHONE)
+       ===================================================================== -->
+  <header class="ios-topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">RiffFlow <span class="v-pill">v2.0</span></h1>
+          <p id="hdr-song-sub" class="brand-sub">Guitare Électrique &amp; Progression</p>
+        </div>
+      </div>
+
+      <div class="top-toggles">
+        <button id="btn-top-tone" type="button" class="pill-toggle active-coral" title="Son Clean ou Overdrive">
+          <span id="top-tone-dot">⚡</span>
+          <span id="top-tone-lbl">Overdrive</span>
+        </button>
+        <button id="btn-top-power" type="button" class="pill-toggle" title="Simplifier en Power Chords à 2 doigts">
+          <span>🤘</span>
+          <span id="top-power-lbl">Accords</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENEUR PRINCIPAL
+       ===================================================================== -->
+  <main id="app-main" class="main-wrap"></main>
+
+  <!-- =====================================================================
+       BARRE DE NAVIGATION iOS EN BAS (5 ONGLETS)
+       ===================================================================== -->
+  <nav class="ios-tabbar" aria-label="Navigation principale">
+    <div class="tabbar-grid">
+      <button type="button" class="tab-item active" data-tab="play">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        <span>Jouer</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="songs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+          <circle cx="4" cy="6" r="1.3"/><circle cx="4" cy="12" r="1.3"/><circle cx="4" cy="18" r="1.3"/>
+        </svg>
+        <span>Morceaux</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="learn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L15 8.5L22 9.3L17 14L18.3 21L12 17.6L5.7 21L7 14L2 9.3L9 8.5L12 2Z"/>
+        </svg>
+        <span>Progresser</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span>Ajouter +</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Outils</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CONTENEUR MODALES -->
+  <div id="modal-root" class="modal-backdrop hidden"></div>
+
+  <!-- =====================================================================
+       MOTEUR JAVASCRIPT 100% AUTONOME — RIFFFLOW v2.0
+       ===================================================================== -->
+  <script>
+  (function () {
+    'use strict';
+
+    var STORAGE_STATE_KEY = 'riffflow_v20_clean_state';
+    var STORAGE_SONGS_KEY = 'riffflow_v2_songs';
+
+    // Cordes de haut en bas sur une tablature : 0=e aigu (MIDI 64) -> 5=E grave (MIDI 40)
+    var STR_NAMES = ['e', 'B', 'G', 'D', 'A', 'E'];
+    var STR_MIDI = [64, 59, 55, 50, 45, 40];
+    var STR_FREQS = [329.63, 246.94, 196.00, 146.83, 110.00, 82.41];
+
+    // Couleurs pédagogiques par doigt (0=ouvert, 1=index bleu, 2=majeur vert, 3=annulaire ambre, 4=auriculaire rose)
+    function fingerColor(fNum) {
+      if (fNum <= 0) return '#94A3B8';
+      if (fNum === 1) return '#38BDF8';
+      if (fNum === 2) return '#10B981';
+      if (fNum === 3) return '#F59E0B';
+      return '#FF4D6D';
+    }
+
+    function fretToFinger(fret) {
+      if (fret <= 0) return 0;
+      if (fret <= 4) return fret;
+      return ((fret - 1) % 4) + 1;
+    }
+
+    function esc(s) {
+      return String(s === null || s === undefined ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtTime(sec) {
+      var s = Math.max(0, Math.floor(sec || 0));
+      return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+    }
+
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById('ios-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('visible'); }, 2700);
+    }
+
+    // =====================================================================
+    // 1. DICTIONNAIRE D'ACCORDS & POWER CHORDS (frets: grave E -> aigu e)
+    // =====================================================================
+    var CHORDS = {
+      'Em':     { label: 'Mi mineur',      frets: [0,2,2,0,0,0],   fingers: [0,2,3,0,0,0], base: 1 },
+      'E':      { label: 'Mi majeur',      frets: [0,2,2,1,0,0],   fingers: [0,2,3,1,0,0], base: 1 },
+      'Em7':    { label: 'Mi m7',          frets: [0,2,2,0,3,3],   fingers: [0,1,2,0,3,4], base: 1 },
+      'Am':     { label: 'La mineur',      frets: [-1,0,2,2,1,0],  fingers: [0,0,2,3,1,0], base: 1 },
+      'A':      { label: 'La majeur',      frets: [-1,0,2,2,2,0],  fingers: [0,0,1,2,3,0], base: 1 },
+      'A7sus4': { label: 'La 7sus4',       frets: [-1,0,2,0,3,3],  fingers: [0,0,1,0,3,4], base: 1 },
+      'D':      { label: 'Ré majeur',      frets: [-1,-1,0,2,3,2], fingers: [0,0,0,1,3,2], base: 1 },
+      'Dm':     { label: 'Ré mineur',      frets: [-1,-1,0,2,3,1], fingers: [0,0,0,2,3,1], base: 1 },
+      'Dsus4':  { label: 'Ré sus4',        frets: [-1,-1,0,2,3,3], fingers: [0,0,0,1,3,4], base: 1 },
+      'D/F#':   { label: 'Ré basse Fa#',   frets: [2,-1,0,2,3,2],  fingers: [1,0,0,2,4,3], base: 1 },
+      'G':      { label: 'Sol majeur',     frets: [3,2,0,0,3,3],   fingers: [2,1,0,0,3,4], base: 1 },
+      'C':      { label: 'Do majeur',      frets: [-1,3,2,0,1,0],  fingers: [0,3,2,0,1,0], base: 1 },
+      'Cmaj7':  { label: 'Do maj7',        frets: [-1,3,2,0,0,0],  fingers: [0,3,2,0,0,0], base: 1 },
+      'Cadd9':  { label: 'Do add9',        frets: [-1,3,2,0,3,3],  fingers: [0,2,1,0,3,4], base: 1 },
+      'F':      { label: 'Fa majeur',      frets: [1,3,3,2,1,1],   fingers: [1,3,4,2,1,1], base: 1 },
+      'Fmaj7':  { label: 'Fa maj7 facile', frets: [-1,-1,3,2,1,0], fingers: [0,0,3,2,1,0], base: 1 },
+      'Bm':     { label: 'Si mineur',      frets: [-1,2,4,4,3,2],  fingers: [0,1,3,4,2,1], base: 2 },
+      'B7':     { label: 'Si 7e',          frets: [-1,2,1,2,0,2],  fingers: [0,2,1,3,0,4], base: 1 },
+      // Power Chords Rock 2 doigts
+      'E5':     { label: 'Mi Power (2 doigts)',  frets: [0,2,2,-1,-1,-1],  fingers: [0,1,2,0,0,0], base: 1 },
+      'F5':     { label: 'Fa Power (2 doigts)',  frets: [1,3,-1,-1,-1,-1], fingers: [1,3,0,0,0,0], base: 1 },
+      'F#5':    { label: 'Fa# Power (2 doigts)', frets: [2,4,-1,-1,-1,-1], fingers: [1,3,0,0,0,0], base: 2 },
+      'G5':     { label: 'Sol Power (2 doigts)', frets: [3,5,-1,-1,-1,-1], fingers: [1,3,0,0,0,0], base: 3 },
+      'A5':     { label: 'La Power (2 doigts)',  frets: [-1,0,2,2,-1,-1],  fingers: [0,0,1,2,0,0], base: 1 },
+      'Bb5':    { label: 'Sib Power (2 doigts)', frets: [-1,1,3,-1,-1,-1], fingers: [0,1,3,0,0,0], base: 1 },
+      'B5':     { label: 'Si Power (2 doigts)',  frets: [-1,2,4,-1,-1,-1], fingers: [0,1,3,0,0,0], base: 2 },
+      'C5':     { label: 'Do Power (2 doigts)',  frets: [-1,3,5,-1,-1,-1], fingers: [0,1,3,0,0,0], base: 3 },
+      'D5':     { label: 'Ré Power (2 doigts)',  frets: [-1,5,7,-1,-1,-1], fingers: [0,1,3,0,0,0], base: 5 }
+    };
+
+    var ENHARMONIC = { 'Db':'C#', 'D#':'Eb', 'Gb':'F#', 'Ab':'G#', 'A#':'Bb' };
+    var SEMI_E = { 'E':0, 'F':1, 'F#':2, 'G':3, 'G#':4, 'A':5, 'Bb':6, 'B':7, 'C':8, 'C#':9, 'D':10, 'Eb':11 };
+
+    function resolveChord(rawName, usePower) {
+      var clean = String(rawName || 'Em').trim();
+      var m = clean.match(/^([A-Ga-g])([#b]?)/);
+      var root = m ? (m[1].toUpperCase() + (m[2] || '')) : 'E';
+      root = ENHARMONIC[root] || root;
+
+      if (usePower) {
+        var pk = root + '5';
+        if (CHORDS[pk]) return { name: pk, data: CHORDS[pk] };
+        var st = SEMI_E[root] || 1;
+        return { name: pk, data: { label: pk + ' (2 doigts)', frets: [st, st + 2, -1, -1, -1, -1], fingers: [1, 3, 0, 0, 0, 0], base: Math.max(1, st) } };
+      }
+      if (CHORDS[clean]) return { name: clean, data: CHORDS[clean] };
+      if (CHORDS[root + (clean.indexOf('m') === 1 ? 'm' : '')]) {
+        var k2 = root + (clean.indexOf('m') === 1 ? 'm' : '');
+        return { name: clean, data: CHORDS[k2] };
+      }
+      var semi = SEMI_E[root] || 1;
+      var isMin = /^m(?!aj)/i.test(clean.slice(root.length));
+      return {
+        name: clean,
+        data: {
+          label: clean + ' (barré case ' + Math.max(1, semi) + ')',
+          frets: [semi, semi + 2, semi + 2, isMin ? semi : semi + 1, semi, semi],
+          fingers: [1, 3, 4, isMin ? 1 : 2, 1, 1],
+          base: Math.max(1, semi)
+        }
+      };
+    }
+
+    function renderChordSVG(rawName, forceNormal, sizeScale) {
+      var res = resolveChord(rawName, forceNormal ? false : state.powerMode);
+      var ch = res.data;
+      var W = Math.round(104 * (sizeScale || 1));
+      var H = Math.round(118 * (sizeScale || 1));
+      var pL = 22, pR = 12, pT = 22, pB = 12;
+      var gW = 104 - pL - pR, gH = 118 - pT - pB;
+      var sStep = gW / 5, fStep = gH / 4;
+      var base = ch.base || 1;
+
+      var svg = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 104 118">';
+      svg += '<line x1="' + pL + '" y1="' + pT + '" x2="' + (104 - pR) + '" y2="' + pT + '" stroke="' + (base === 1 ? '#F8FAFC' : '#64748B') + '" stroke-width="' + (base === 1 ? '3.5' : '1.5') + '"/>';
+      if (base > 1) {
+        svg += '<text x="3" y="' + (pT + fStep * 0.7) + '" fill="#FF8FA3" font-size="10" font-weight="800">' + base + 'fr</text>';
+      }
+      for (var f = 1; f <= 4; f++) {
+        var fy = pT + f * fStep;
+        svg += '<line x1="' + pL + '" y1="' + fy + '" x2="' + (104 - pR) + '" y2="' + fy + '" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>';
+      }
+      for (var s = 0; s < 6; s++) {
+        var sx = pL + s * sStep;
+        svg += '<line x1="' + sx + '" y1="' + pT + '" x2="' + sx + '" y2="' + (118 - pB) + '" stroke="rgba(248,250,252,0.45)" stroke-width="' + (2.1 - s * 0.2).toFixed(1) + '"/>';
+        var fr = ch.frets[s];
+        var fg = ch.fingers ? ch.fingers[s] : 1;
+        if (fr === -1) {
+          svg += '<text x="' + sx + '" y="' + (pT - 6) + '" text-anchor="middle" fill="#FF4D6D" font-size="10" font-weight="800">✕</text>';
+        } else if (fr === 0) {
+          svg += '<circle cx="' + sx + '" cy="' + (pT - 9) + '" r="3.6" fill="none" stroke="#10B981" stroke-width="2"/>';
+        } else {
+          var rel = Math.max(1, Math.min(4, fr - base + 1));
+          var cy = pT + (rel - 0.5) * fStep;
+          var col = fingerColor(fg || 1);
+          svg += '<circle cx="' + sx + '" cy="' + cy + '" r="6.4" fill="' + col + '"/>';
+          if (fg > 0) {
+            svg += '<text x="' + sx + '" y="' + (cy + 3.4) + '" text-anchor="middle" fill="#0B0E14" font-size="9.5" font-weight="900">' + fg + '</text>';
+          }
+        }
+      }
+      svg += '</svg>';
+      return svg;
+    }
+
+    // =====================================================================
+    // 2. SYNTHÉTISEUR GUITARE ÉLECTRIQUE WEB AUDIO (CLEAN, OVERDRIVE & PALM MUTE)
+    // =====================================================================
+    var audioCtx = null;
+    var driveCurve = null;
+
+    function getAudioCtx() {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (_) { return null; }
+    }
+
+    function getOverdriveCurve() {
+      if (driveCurve) return driveCurve;
+      var n = 400, c = new Float32Array(n), k = 36;
+      for (var i = 0; i < n; i++) {
+        var x = (i * 2) / n - 1;
+        c[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+      }
+      driveCurve = c;
+      return c;
+    }
+
+    function pluckString(sTop, fret, durSec, opts) {
+      var o = opts || {};
+      if (!o.force && state.guitarMuted) return;
+      if (fret < 0 || sTop < 0 || sTop > 5) return;
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+
+      try {
+        var isOD = o.tone ? (o.tone === 'overdrive') : (state.toneMode === 'overdrive');
+        var palmMute = Boolean(o.palmMute);
+        var freq = 440 * Math.pow(2, (STR_MIDI[sTop] + fret - 69) / 12);
+        var now = ctx.currentTime;
+        var dur = palmMute ? 0.22 : Math.max(0.22, Math.min(2.2, durSec || (isOD ? 0.72 : 1.05)));
+
+        var osc1 = ctx.createOscillator();
+        var osc2 = ctx.createOscillator();
+        osc1.type = isOD ? 'sawtooth' : 'triangle';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 1.003, now);
+
+        var mix = ctx.createGain();
+        var g2 = ctx.createGain();
+        g2.gain.value = isOD ? 0.5 : 0.22;
+        osc1.connect(mix);
+        osc2.connect(g2);
+        g2.connect(mix);
+
+        var filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        var startCutoff = palmMute ? 750 : (isOD ? 2600 : 3600);
+        filter.frequency.setValueAtTime(startCutoff, now);
+        filter.frequency.exponentialRampToValueAtTime(palmMute ? 320 : 1150, now + dur);
+        filter.Q.value = isOD ? 2.2 : 0.8;
+
+        var env = ctx.createGain();
+        var peak = isOD ? 0.11 : 0.16;
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(peak, now + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        if (isOD) {
+          var shaper = ctx.createWaveShaper();
+          shaper.curve = getOverdriveCurve();
+          shaper.oversample = '2x';
+          mix.connect(shaper);
+          shaper.connect(filter);
+        } else {
+          mix.connect(filter);
+        }
+
+        filter.connect(env);
+        env.connect(ctx.destination);
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.03);
+        osc2.stop(now + dur + 0.03);
+      } catch (_) {}
+    }
+
+    function strumChord(rawChord, opts) {
+      var o = opts || {};
+      var ch = resolveChord(rawChord, o.forceNormal ? false : state.powerMode).data;
+      var up = Boolean(o.upstroke);
+      var indices = up ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5];
+      var step = 0;
+      indices.forEach(function (li) {
+        var fr = ch.frets[li];
+        if (fr >= 0) {
+          (function (sTop, fVal, delay) {
+            setTimeout(function () {
+              pluckString(sTop, fVal, o.palmMute ? 0.22 : 0.95, { force: true, palmMute: o.palmMute, tone: o.tone });
+            }, delay);
+          })(5 - li, fr, step * 22);
+          step++;
+        }
+      });
+    }
+
+    function playClick(accent) {
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        var now = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(accent ? 1150 : 780, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.04);
+        g.gain.setValueAtTime(accent ? 0.16 : 0.09, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (_) {}
+    }
+
+    // =====================================================================
+    // 3. BIBLIOTHÈQUE DE 5 MORCEAUX DÉBUTANTS ICONIQUES
+    // =====================================================================
+    function buildChordTabNotes(chordName, tStart, dur, bpm, mode) {
+      var beat = 60 / (bpm || 100);
+      var isPow = (mode === 'power');
+      var ch = resolveChord(chordName, isPow).data;
+      var notes = [];
+      var lowIdx = 0;
+      for (var i = 0; i < 6; i++) { if (ch.frets[i] >= 0) { lowIdx = i; break; } }
+      var bassTop = 5 - lowIdx;
+
+      if (mode === 'arp') {
+        var seq = [bassTop, 3, 2, 1, 2, 3];
+        var st = beat * 0.5, k = 0;
+        for (var t = tStart; t < tStart + dur - 0.05; t += st) {
+          var sTop = seq[k % seq.length];
+          var fr = ch.frets[5 - sTop];
+          if (fr < 0) { sTop = 2; fr = Math.max(0, ch.frets[3]); }
+          notes.push({ t: Number(t.toFixed(3)), d: Number((st * 0.9).toFixed(3)), s: sTop, f: fr });
+          k++;
+        }
+      } else if (isPow) {
+        var pts = [];
+        for (var p = 0; p < 6; p++) { if (ch.frets[p] >= 0) pts.push({ s: 5 - p, f: ch.frets[p] }); }
+        var stp = beat * 0.5;
+        for (var tp = tStart; tp < tStart + dur - 0.05; tp += stp) {
+          pts.slice(0, 2).forEach(function (pt) {
+            notes.push({ t: Number(tp.toFixed(3)), d: Number((stp * 0.85).toFixed(3)), s: pt.s, f: pt.f });
+          });
+        }
+      } else {
+        var idx = 0;
+        for (var ts = tStart; ts < tStart + dur - 0.05; ts += beat) {
+          if (idx % 2 === 0) {
+            notes.push({ t: Number(ts.toFixed(3)), d: Number((beat * 0.9).toFixed(3)), s: bassTop, f: Math.max(0, ch.frets[5 - bassTop]) });
+          } else {
+            [3, 4, 5].forEach(function (li) {
+              if (ch.frets[li] >= 0) notes.push({ t: Number(ts.toFixed(3)), d: Number((beat * 0.85).toFixed(3)), s: 5 - li, f: ch.frets[li] });
+            });
+          }
+          idx++;
+        }
+      }
+      return notes;
+    }
+
+    function createBuiltinSongs() {
+      // 1. Seven Nation Riff
+      var sna = function (t0) {
+        return [
+          { t: t0 + 0.00, d: 0.70, s: 4, f: 7 },
+          { t: t0 + 0.75, d: 0.22, s: 4, f: 7 },
+          { t: t0 + 1.00, d: 0.35, s: 4, f: 10 },
+          { t: t0 + 1.38, d: 0.35, s: 4, f: 7 },
+          { t: t0 + 1.75, d: 0.24, s: 4, f: 5 },
+          { t: t0 + 2.00, d: 0.92, s: 4, f: 3 },
+          { t: t0 + 3.00, d: 0.92, s: 4, f: 2 }
+        ];
+      };
+      var s1 = {
+        id: 's_seven_nation', builtin: true, level: 'Débutant ★☆☆',
+        title: 'Seven Nation Riff', artist: 'Garage Rock • Riff sur 1 corde', bpm: 120, tone: 'overdrive', duration: 24.2,
+        tip: 'Tout le riff principal se joue sur une seule corde : la 5e corde (La / A) aux cases 7, 10, 5, 3 et 2 !',
+        sections: [{ t: 0, name: 'Intro Riff' }, { t: 8, name: 'Couplet' }, { t: 16, name: 'Pré-Refrain' }, { t: 20, name: 'Riff Final' }],
+        chords: [
+          { t: 0, c: 'E5' }, { t: 2, c: 'C5' }, { t: 3, c: 'B5' },
+          { t: 4, c: 'E5' }, { t: 6, c: 'C5' }, { t: 7, c: 'B5' },
+          { t: 8, c: 'E5' }, { t: 10, c: 'C5' }, { t: 11, c: 'B5' },
+          { t: 12, c: 'E5' }, { t: 14, c: 'C5' }, { t: 15, c: 'B5' },
+          { t: 16, c: 'G5' }, { t: 18, c: 'A5' },
+          { t: 20, c: 'E5' }, { t: 22, c: 'C5' }, { t: 23, c: 'B5' }
+        ],
+        lines: [
+          { t: 0, end: 8, section: 'Intro Riff', tokens: [
+            { text: '🎸 Corde A :', chord: 'E5', t: 0, end: 2 },
+            { text: '7 - 7 - 10 - 7 - 5', chord: 'C5', t: 2, end: 4 },
+            { text: 'puis glisse', chord: 'E5', t: 4, end: 6 },
+            { text: 'cases 3 → 2', chord: 'B5', t: 6, end: 8 }
+          ]},
+          { t: 8, end: 16, section: 'Couplet', tokens: [
+            { text: 'I\'m gonna', chord: 'E5', t: 8, end: 10 },
+            { text: 'fight \'em', chord: 'C5', t: 10, end: 11 },
+            { text: 'off,', chord: 'B5', t: 11, end: 12 },
+            { text: 'a seven nation', chord: 'E5', t: 12, end: 14 },
+            { text: 'army couldn\'t', chord: 'C5', t: 14, end: 15 },
+            { text: 'hold me back', chord: 'B5', t: 15, end: 16 }
+          ]},
+          { t: 16, end: 20, section: 'Pré-Refrain', tokens: [
+            { text: 'Talking to', chord: 'G5', t: 16, end: 18 },
+            { text: 'myself at night...', chord: 'A5', t: 18, end: 20 }
+          ]},
+          { t: 20, end: 24, section: 'Riff Final', tokens: [
+            { text: '⚡ Retour au riff :', chord: 'E5', t: 20, end: 22 },
+            { text: 'case 3 →', chord: 'C5', t: 22, end: 23 },
+            { text: 'case 2 !', chord: 'B5', t: 23, end: 24 }
+          ]}
+        ],
+        notes: [].concat(sna(0), sna(4), sna(8), sna(12), buildChordTabNotes('G5', 16, 2, 120, 'power'), buildChordTabNotes('A5', 18, 2, 120, 'power'), sna(20))
+      };
+
+      // 2. Smoke on the Water (0-3-5)
+      var smoke = function (t0) {
+        var pts = [
+          { dt:0.00, d:0.42, f:0 }, { dt:0.53, d:0.42, f:3 }, { dt:1.06, d:0.72, f:5 },
+          { dt:2.12, d:0.42, f:0 }, { dt:2.65, d:0.42, f:3 }, { dt:3.18, d:0.25, f:6 }, { dt:3.48, d:0.82, f:5 },
+          { dt:4.52, d:0.42, f:0 }, { dt:5.05, d:0.42, f:3 }, { dt:5.58, d:0.68, f:5 }, { dt:6.50, d:0.42, f:3 }, { dt:7.06, d:1.05, f:0 }
+        ];
+        var out = [];
+        pts.forEach(function (p) {
+          out.push({ t: Number((t0 + p.dt).toFixed(3)), d: p.d, s: 3, f: p.f });
+          out.push({ t: Number((t0 + p.dt).toFixed(3)), d: p.d, s: 2, f: p.f });
+        });
+        return out;
+      };
+      var s2 = {
+        id: 's_smoke_water', builtin: true, level: 'Débutant ★☆☆',
+        title: 'Smoke Water 0-3-5', artist: 'Classic Rock • Riff mythique', bpm: 112, tone: 'overdrive', duration: 25.6,
+        tip: 'Pince les deux cordes du milieu (D et G) en même temps : 0 - 3 - 5 | 0 - 3 - 6 - 5 | 0 - 3 - 5 - 3 - 0.',
+        sections: [{ t: 0, name: 'Riff 0-3-5' }, { t: 8.5, name: 'Couplet' }, { t: 17.0, name: 'Refrain' }],
+        chords: [
+          { t: 0, c: 'G5' }, { t: 1.06, c: 'Bb5' }, { t: 3.48, c: 'C5' },
+          { t: 8.5, c: 'G5' }, { t: 12.75, c: 'F5' }, { t: 14.9, c: 'G5' },
+          { t: 17.0, c: 'C5' }, { t: 19.2, c: 'G5' }
+        ],
+        lines: [
+          { t: 0, end: 8.5, section: 'Riff 0-3-5', tokens: [
+            { text: '🔥 0 - 3 - 5', chord: 'G5', t: 0, end: 2.12 },
+            { text: '| 0 - 3 - 6 - 5', chord: 'Bb5', t: 2.12, end: 4.52 },
+            { text: '| 0 - 3 - 5 - 3 - 0', chord: 'C5', t: 4.52, end: 8.5 }
+          ]},
+          { t: 8.5, end: 17.0, section: 'Couplet', tokens: [
+            { text: 'We all came out to', chord: 'G5', t: 8.5, end: 12.75 },
+            { text: 'Montreux on the', chord: 'F5', t: 12.75, end: 14.9 },
+            { text: 'shoreline', chord: 'G5', t: 14.9, end: 17.0 }
+          ]},
+          { t: 17.0, end: 25.5, section: 'Refrain', tokens: [
+            { text: 'Smoke on the', chord: 'C5', t: 17.0, end: 19.2 },
+            { text: 'water, a fire in the sky !', chord: 'G5', t: 19.2, end: 25.5 }
+          ]}
+        ],
+        notes: [].concat(smoke(0), buildChordTabNotes('G5', 8.5, 4.25, 112, 'power'), buildChordTabNotes('F5', 12.75, 2.15, 112, 'power'), buildChordTabNotes('G5', 14.9, 2.1, 112, 'power'), smoke(17.0))
+      };
+
+      // 3. Wonder Strum (Em7 - G - Dsus4 - A7sus4)
+      var s3 = {
+        id: 's_wonder_strum', builtin: true, level: 'Débutant ★☆☆',
+        title: 'Wonder Strum', artist: 'Britpop Clean • 4 accords magiques', bpm: 88, tone: 'clean', duration: 22.0,
+        tip: 'Garde les doigts 3 et 4 posés à la case 3 sur les deux petites cordes aiguës pendant les 4 accords : hyper fluide !',
+        sections: [{ t: 0, name: 'Couplet Clean' }, { t: 11, name: 'Pré-Refrain' }],
+        chords: [
+          { t: 0, c: 'Em7' }, { t: 2.75, c: 'G' }, { t: 5.5, c: 'Dsus4' }, { t: 8.25, c: 'A7sus4' },
+          { t: 11.0, c: 'Cadd9' }, { t: 13.75, c: 'Dsus4' }, { t: 16.5, c: 'Em7' }, { t: 19.25, c: 'A7sus4' }
+        ],
+        lines: [
+          { t: 0, end: 5.5, section: 'Couplet Clean', tokens: [
+            { text: 'Today is', chord: 'Em7', t: 0, end: 2.75 },
+            { text: 'gonna be the day', chord: 'G', t: 2.75, end: 5.5 }
+          ]},
+          { t: 5.5, end: 11.0, section: 'Couplet Clean', tokens: [
+            { text: 'That they\'re gonna', chord: 'Dsus4', t: 5.5, end: 8.25 },
+            { text: 'throw it back to you', chord: 'A7sus4', t: 8.25, end: 11.0 }
+          ]},
+          { t: 11.0, end: 16.5, section: 'Pré-Refrain', tokens: [
+            { text: 'And all the roads we', chord: 'Cadd9', t: 11.0, end: 13.75 },
+            { text: 'have to walk are winding', chord: 'Dsus4', t: 13.75, end: 16.5 }
+          ]},
+          { t: 16.5, end: 22.0, section: 'Pré-Refrain', tokens: [
+            { text: 'Maybe', chord: 'Em7', t: 16.5, end: 19.25 },
+            { text: 'you\'re gonna be the one', chord: 'A7sus4', t: 19.25, end: 22.0 }
+          ]}
+        ],
+        notes: [].concat(
+          buildChordTabNotes('Em7', 0, 2.75, 88, 'strum'),
+          buildChordTabNotes('G', 2.75, 2.75, 88, 'strum'),
+          buildChordTabNotes('Dsus4', 5.5, 2.75, 88, 'strum'),
+          buildChordTabNotes('A7sus4', 8.25, 2.75, 88, 'strum'),
+          buildChordTabNotes('Cadd9', 11, 2.75, 88, 'strum'),
+          buildChordTabNotes('Dsus4', 13.75, 2.75, 88, 'strum'),
+          buildChordTabNotes('Em7', 16.5, 2.75, 88, 'strum'),
+          buildChordTabNotes('A7sus4', 19.25, 2.75, 88, 'strum')
+        )
+      };
+
+      // 4. Zombie Rock (Em - Cmaj7 - G - D/F#)
+      var s4 = {
+        id: 's_zombie_rock', builtin: true, level: 'Intermédiaire ★★☆',
+        title: 'Zombie 90s Rock', artist: 'Alternative 90s • Arpège & Power Chords', bpm: 84, tone: 'overdrive', duration: 22.9,
+        tip: 'Commence doucement près du manche sur le couplet, puis attaque franchement les Power Chords sur "In your head" !',
+        sections: [{ t: 0, name: 'Couplet Doux' }, { t: 11.4, name: 'Refrain Saturé' }],
+        chords: [
+          { t: 0, c: 'Em' }, { t: 2.85, c: 'Cmaj7' }, { t: 5.7, c: 'G' }, { t: 8.55, c: 'D/F#' },
+          { t: 11.4, c: 'E5' }, { t: 14.25, c: 'C5' }, { t: 17.1, c: 'G5' }, { t: 19.95, c: 'D5' }
+        ],
+        lines: [
+          { t: 0, end: 11.4, section: 'Couplet Doux', tokens: [
+            { text: 'Another', chord: 'Em', t: 0, end: 2.85 },
+            { text: 'head hangs', chord: 'Cmaj7', t: 2.85, end: 5.7 },
+            { text: 'lowly, child is', chord: 'G', t: 5.7, end: 8.55 },
+            { text: 'slowly taken', chord: 'D/F#', t: 8.55, end: 11.4 }
+          ]},
+          { t: 11.4, end: 22.8, section: 'Refrain Saturé', tokens: [
+            { text: 'In your head,', chord: 'E5', t: 11.4, end: 14.25 },
+            { text: 'in your head,', chord: 'C5', t: 14.25, end: 17.1 },
+            { text: 'Zombie,', chord: 'G5', t: 17.1, end: 19.95 },
+            { text: 'Zombie, eh-eh !', chord: 'D5', t: 19.95, end: 22.8 }
+          ]}
+        ],
+        notes: [].concat(
+          buildChordTabNotes('Em', 0, 2.85, 84, 'arp'),
+          buildChordTabNotes('Cmaj7', 2.85, 2.85, 84, 'arp'),
+          buildChordTabNotes('G', 5.7, 2.85, 84, 'arp'),
+          buildChordTabNotes('D/F#', 8.55, 2.85, 84, 'arp'),
+          buildChordTabNotes('E5', 11.4, 2.85, 84, 'power'),
+          buildChordTabNotes('C5', 14.25, 2.85, 84, 'power'),
+          buildChordTabNotes('G5', 17.1, 2.85, 84, 'power'),
+          buildChordTabNotes('D5', 19.95, 2.85, 84, 'power')
+        )
+      };
+
+      // 5. Highway Power (A5 - D/F# - G)
+      var hwy = function (t0) {
+        return [
+          { t: t0 + 0.00, d: 0.35, s: 4, f: 0 }, { t: t0 + 0.00, d: 0.35, s: 3, f: 2 },
+          { t: t0 + 0.52, d: 0.35, s: 4, f: 0 }, { t: t0 + 0.52, d: 0.35, s: 3, f: 2 },
+          { t: t0 + 1.04, d: 0.45, s: 4, f: 0 }, { t: t0 + 1.04, d: 0.45, s: 3, f: 2 },
+          { t: t0 + 2.05, d: 0.40, s: 5, f: 2 }, { t: t0 + 2.05, d: 0.40, s: 2, f: 2 },
+          { t: t0 + 2.57, d: 0.40, s: 5, f: 2 }, { t: t0 + 2.57, d: 0.40, s: 2, f: 2 },
+          { t: t0 + 3.10, d: 0.85, s: 5, f: 3 }, { t: t0 + 3.10, d: 0.85, s: 2, f: 0 }
+        ];
+      };
+      var s5 = {
+        id: 's_highway_power', builtin: true, level: 'Intermédiaire ★★☆',
+        title: 'Highway Power', artist: 'Arena Hard Rock • Accords Rock francs', bpm: 116, tone: 'overdrive', duration: 20.6,
+        tip: 'Étouffe légèrement les cordes avec la main droite entre deux accords pour obtenir ce silence rock ultra net !',
+        sections: [{ t: 0, name: 'Intro Arena' }, { t: 8.2, name: 'Couplet' }, { t: 16.4, name: 'Refrain' }],
+        chords: [
+          { t: 0, c: 'A5' }, { t: 2.05, c: 'D/F#' }, { t: 3.1, c: 'G' },
+          { t: 4.1, c: 'A5' }, { t: 6.15, c: 'D/F#' }, { t: 7.2, c: 'G' },
+          { t: 8.2, c: 'A5' }, { t: 10.25, c: 'D/F#' }, { t: 11.3, c: 'G' },
+          { t: 12.3, c: 'A5' }, { t: 14.35, c: 'D/F#' }, { t: 15.4, c: 'E5' },
+          { t: 16.4, c: 'A5' }, { t: 18.4, c: 'D' }, { t: 19.5, c: 'G' }
+        ],
+        lines: [
+          { t: 0, end: 8.2, section: 'Intro Arena', tokens: [
+            { text: '🎸 Trois coups', chord: 'A5', t: 0, end: 2.05 },
+            { text: 'puis', chord: 'D/F#', t: 2.05, end: 3.1 },
+            { text: 'Sol ouvert !', chord: 'G', t: 3.1, end: 8.2 }
+          ]},
+          { t: 8.2, end: 16.4, section: 'Couplet', tokens: [
+            { text: 'Living easy,', chord: 'A5', t: 8.2, end: 10.25 },
+            { text: 'lovin\'', chord: 'D/F#', t: 10.25, end: 11.3 },
+            { text: 'free,', chord: 'G', t: 11.3, end: 12.3 },
+            { text: 'on a one way', chord: 'A5', t: 12.3, end: 15.4 },
+            { text: 'ride !', chord: 'E5', t: 15.4, end: 16.4 }
+          ]},
+          { t: 16.4, end: 20.5, section: 'Refrain', tokens: [
+            { text: 'I\'m on the', chord: 'A5', t: 16.4, end: 18.4 },
+            { text: 'highway to', chord: 'D', t: 18.4, end: 19.5 },
+            { text: 'rock !', chord: 'G', t: 19.5, end: 20.5 }
+          ]}
+        ],
+        notes: [].concat(hwy(0), hwy(4.1), hwy(8.2), hwy(12.3), buildChordTabNotes('A5', 16.4, 4.1, 116, 'power'))
+      };
+
+      return [s1, s2, s3, s4, s5];
+    }
+
+    var BUILTIN_SONGS = createBuiltinSongs();
+
+    // =====================================================================
+    // 4. ÉTAT PERSISTANT & COMPATIBILITÉ MORCEAUX EXISTANTS
+    // =====================================================================
+    function loadState() {
+      var st = {
+        tab: 'play',
+        learnSection: 'schemas', // 'schemas' | 'exercises'
+        activeSongId: 's_seven_nation',
+        toneMode: 'overdrive',
+        powerMode: false,
+        simplifyRoot: false,
+        showSheet: false,
+        speed: 1.0,
+        metro: false,
+        guitarMuted: false,
+        loopIdx: -1,
+        selectedDictChord: 'Em',
+        selectedAmpPreset: 'crunch',
+        scores: {
+          chordBest: {},
+          spiderRuns: 0,
+          quizBest: 0
+        },
+        customSongs: []
+      };
+
+      try {
+        var raw = localStorage.getItem(STORAGE_STATE_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            st.activeSongId = p.activeSongId || st.activeSongId;
+            st.toneMode = p.toneMode === 'clean' ? 'clean' : 'overdrive';
+            st.powerMode = Boolean(p.powerMode);
+            st.simplifyRoot = Boolean(p.simplifyRoot);
+            st.speed = [0.5, 0.75, 1.0].indexOf(Number(p.speed)) !== -1 ? Number(p.speed) : 1.0;
+            st.metro = Boolean(p.metro);
+            st.guitarMuted = Boolean(p.guitarMuted);
+            if (p.scores && typeof p.scores === 'object') {
+              st.scores.chordBest = p.scores.chordBest || {};
+              st.scores.spiderRuns = Number(p.scores.spiderRuns) || 0;
+              st.scores.quizBest = Number(p.scores.quizBest) || 0;
+            }
+          }
+        }
+
+        // Récupérer tous les morceaux personnalisés enregistrés dans v1.x / v2.x
+        var seen = {};
+        var list = [];
+        [STORAGE_SONGS_KEY, 'riffflow_custom_songs', 'riffflow_v11_songs'].forEach(function (k) {
+          try {
+            var rs = localStorage.getItem(k);
+            if (!rs) return;
+            var arr = JSON.parse(rs);
+            if (Array.isArray(arr)) {
+              arr.forEach(function (item) {
+                if (item && item.title && Array.isArray(item.notes) && !seen[item.id]) {
+                  seen[item.id] = true;
+                  list.push(item);
+                }
+              });
+            }
+          } catch (_) {}
+        });
+        st.customSongs = list;
+      } catch (_) {}
+
+      return st;
+    }
+
+    var state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify({
+          activeSongId: state.activeSongId,
+          toneMode: state.toneMode,
+          powerMode: state.powerMode,
+          simplifyRoot: state.simplifyRoot,
+          speed: state.speed,
+          metro: state.metro,
+          guitarMuted: state.guitarMuted,
+          scores: state.scores
+        }));
+        localStorage.setItem(STORAGE_SONGS_KEY, JSON.stringify(state.customSongs));
+      } catch (_) {}
+    }
+
+    function getAllSongs() { return BUILTIN_SONGS.concat(state.customSongs || []); }
+
+    function getActiveSong() {
+      var all = getAllSongs();
+      var found = all.find(function (s) { return s.id === state.activeSongId; });
+      if (!found) { found = all[0]; state.activeSongId = found.id; }
+      return found;
+    }
+
+    // =====================================================================
+    // 5. LECTEUR 60 FPS & TÉLÉPROMPTEUR MOT-ACCORD (ONGLET 1 : JOUER)
+    // =====================================================================
+    var player = {
+      playing: false,
+      time: 0,
+      lastTs: 0,
+      raf: null,
+      noteIdx: 0,
+      lastBeat: -1,
+      domChord: '',
+      domLine: -1,
+      domTok: '',
+      dragging: false,
+      dragX: 0,
+      dragT: 0
+    };
+
+    function getEffectiveNotes(song) {
+      var raw = song.notes || [];
+      if (!state.simplifyRoot && !state.powerMode) return raw;
+      var out = [], i = 0;
+      while (i < raw.length) {
+        var grp = [raw[i]], j = i + 1;
+        while (j < raw.length && Math.abs(raw[j].t - raw[i].t) < 0.035) { grp.push(raw[j]); j++; }
+        grp.sort(function (a, b) { return b.s - a.s; });
+        out.push(grp[0]);
+        if (!state.simplifyRoot && state.powerMode && grp[1]) out.push(grp[1]);
+        i = j;
+      }
+      return out;
+    }
+
+    function syncNoteCursor(song, t) {
+      var notes = getEffectiveNotes(song);
+      var k = 0;
+      while (k < notes.length && notes[k].t < t - 0.02) k++;
+      player.noteIdx = k;
+      player.lastBeat = Math.floor(t / (60 / (song.bpm || 100))) - 1;
+    }
+
+    function getLoopWindow(song) {
+      if (state.loopIdx < 0 || !song.sections || !song.sections[state.loopIdx]) return null;
+      var s0 = song.sections[state.loopIdx].t;
+      var s1 = song.sections[state.loopIdx + 1] ? song.sections[state.loopIdx + 1].t : song.duration;
+      return { start: s0, end: s1, name: song.sections[state.loopIdx].name };
+    }
+
+    function stopPlayback() {
+      player.playing = false;
+      if (player.raf) { cancelAnimationFrame(player.raf); player.raf = null; }
+      var btn = document.getElementById('btn-play-main');
+      if (btn) btn.innerHTML = '▶ Lecture';
+    }
+
+    function togglePlayback() {
+      getAudioCtx();
+      var song = getActiveSong();
+      if (player.playing) { stopPlayback(); return; }
+
+      var lp = getLoopWindow(song);
+      if (player.time >= song.duration - 0.15) player.time = lp ? lp.start : 0;
+      syncNoteCursor(song, player.time);
+      player.playing = true;
+      player.lastTs = performance.now();
+      var btn = document.getElementById('btn-play-main');
+      if (btn) btn.innerHTML = '⏸ Pause';
+
+      function tick(now) {
+        if (!player.playing) return;
+        var dt = Math.min(0.08, (now - player.lastTs) / 1000);
+        player.lastTs = now;
+        var nextT = player.time + dt * state.speed;
+        var notes = getEffectiveNotes(song);
+
+        while (player.noteIdx < notes.length && notes[player.noteIdx].t <= nextT) {
+          var n = notes[player.noteIdx];
+          if (n.t >= player.time - 0.06) pluckString(n.s, n.f, n.d / state.speed);
+          player.noteIdx++;
+        }
+
+        var beatSec = 60 / (song.bpm || 100);
+        var bNum = Math.floor(nextT / beatSec);
+        if (bNum > player.lastBeat) {
+          player.lastBeat = bNum;
+          if (state.metro) playClick(bNum % 4 === 0);
+        }
+
+        var curLp = getLoopWindow(song);
+        if (curLp && nextT >= curLp.end) {
+          player.time = curLp.start;
+          syncNoteCursor(song, player.time);
+        } else if (nextT >= song.duration) {
+          player.time = song.duration;
+          updatePlayVisuals(song, player.time, false);
+          stopPlayback();
+          showToast('Bravo, morceau terminé ! 🎸');
+          return;
+        } else {
+          player.time = nextT;
+        }
+
+        updatePlayVisuals(song, player.time, false);
+        player.raf = requestAnimationFrame(tick);
+      }
+      player.raf = requestAnimationFrame(tick);
+    }
+
+    function drawTabCanvas(song, timeSec) {
+      var cv = document.getElementById('tab-canvas');
+      if (!cv) return;
+      var rect = cv.getBoundingClientRect();
+      if (rect.width <= 0) return;
+
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var cw = Math.round(rect.width * dpr), ch = Math.round(rect.height * dpr);
+      if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+
+      var ctx = cv.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      var W = rect.width, H = rect.height;
+      var pT = 30, pB = 16;
+      var neckH = H - pT - pB;
+      var gap = neckH / 5;
+      var hitX = Math.max(64, Math.min(105, W * 0.2));
+      var ahead = W < 450 ? 4.3 : 5.6;
+      var pxSec = (W - hitX) / ahead;
+      var minT = timeSec - 1.2, maxT = timeSec + ahead;
+
+      ctx.fillStyle = '#0D1119';
+      ctx.fillRect(0, 0, W, H);
+
+      // Barres de temps & mesures
+      var beatSec = 60 / (song.bpm || 100);
+      for (var b = Math.max(0, Math.floor(minT / beatSec)); b <= Math.ceil(maxT / beatSec); b++) {
+        var bx = hitX + (b * beatSec - timeSec) * pxSec;
+        if (bx < 28 || bx > W) continue;
+        var isBar = (b % 4 === 0);
+        ctx.strokeStyle = isBar ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = isBar ? 1.6 : 1;
+        ctx.beginPath();
+        ctx.moveTo(bx, pT - 5);
+        ctx.lineTo(bx, H - pB + 5);
+        ctx.stroke();
+      }
+
+      // Sections & Accords en haut du canvas
+      (song.sections || []).forEach(function (sc) {
+        var sx = hitX + (sc.t - timeSec) * pxSec;
+        if (sx < 28 || sx > W) return;
+        ctx.fillStyle = 'rgba(255, 77, 109, 0.22)';
+        ctx.fillRect(sx, 3, sc.name.length * 6.5 + 10, 14);
+        ctx.fillStyle = '#FF8FA3';
+        ctx.font = '700 9.5px -apple-system, sans-serif';
+        ctx.fillText(sc.name, sx + 5, 13);
+      });
+
+      (song.chords || []).forEach(function (ce) {
+        var cx = hitX + (ce.t - timeSec) * pxSec;
+        if (cx < 32 || cx > W) return;
+        ctx.fillStyle = '#A5B4FC';
+        ctx.font = '800 11px -apple-system, sans-serif';
+        ctx.fillText(resolveChord(ce.c, state.powerMode).name, cx - 2, 24);
+      });
+
+      // 6 cordes
+      for (var s = 0; s < 6; s++) {
+        var sy = pT + s * gap;
+        ctx.strokeStyle = s >= 3 ? 'rgba(203, 213, 225, 0.48)' : 'rgba(148, 163, 184, 0.36)';
+        ctx.lineWidth = 1 + s * 0.32;
+        ctx.beginPath();
+        ctx.moveTo(28, sy);
+        ctx.lineTo(W, sy);
+        ctx.stroke();
+      }
+
+      // Notes colorées par doigt
+      var notes = getEffectiveNotes(song);
+      for (var i = 0; i < notes.length; i++) {
+        var n = notes[i];
+        if (n.t + (n.d || 0.3) < minT) continue;
+        if (n.t > maxT) break;
+        var nx = hitX + (n.t - timeSec) * pxSec;
+        var ny = pT + n.s * gap;
+        var fg = fretToFinger(n.f);
+        var col = fingerColor(fg);
+        var isHit = (timeSec >= n.t - 0.05 && timeSec <= n.t + Math.min(0.22, n.d || 0.18));
+        var isPast = (n.t + 0.05 < timeSec && !isHit);
+        var susW = Math.max(0, (n.d || 0.25) * pxSec - 10);
+
+        if (susW > 4) {
+          ctx.fillStyle = col;
+          ctx.globalAlpha = isPast ? 0.15 : 0.32;
+          ctx.fillRect(nx, ny - 3, susW, 6);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.save();
+        if (isHit) {
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(nx, ny, 11.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0B0E14';
+        } else {
+          ctx.globalAlpha = isPast ? 0.32 : 0.96;
+          ctx.fillStyle = '#151A24';
+          ctx.beginPath();
+          ctx.arc(nx, ny, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#F8FAFC';
+        }
+        ctx.font = '800 11.5px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(n.f), nx, ny + 0.5);
+        ctx.restore();
+      }
+
+      // Sillet gauche e B G D A E
+      ctx.fillStyle = '#151A24';
+      ctx.fillRect(0, 0, 28, H);
+      for (var st = 0; st < 6; st++) {
+        ctx.fillStyle = st === 0 ? '#38BDF8' : (st === 5 ? '#FF8FA3' : '#94A3B8');
+        ctx.font = '800 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(STR_NAMES[st], 14, pT + st * gap);
+      }
+
+      // Ligne de jeu (Playhead)
+      ctx.strokeStyle = '#FF4D6D';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(hitX, pT - 8);
+      ctx.lineTo(hitX, H - pB + 8);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function buildStaticAsciiOverview(song) {
+      var notes = getEffectiveNotes(song);
+      if (!notes.length) return 'Aucune note.';
+      var step = (60 / (song.bpm || 100)) * 0.5;
+      var cols = Math.min(192, Math.max(16, Math.ceil(song.duration / step)));
+      var out = '';
+      for (var base = 0; base < cols; base += 32) {
+        var end = Math.min(cols, base + 32);
+        var rows = ['e|', 'B|', 'G|', 'D|', 'A|', 'E|'];
+        for (var c = base; c < end; c++) {
+          var tc = c * step, hit = [-1, -1, -1, -1, -1, -1];
+          notes.forEach(function (n) {
+            if (n.t >= tc - step * 0.45 && n.t < tc + step * 0.55) hit[n.s] = n.f;
+          });
+          for (var s = 0; s < 6; s++) {
+            var v = hit[s];
+            rows[s] += (v < 0 ? '--' : (v >= 10 ? String(v) : '-' + v)) + ((c + 1) % 8 === 0 ? '|' : '-');
+          }
+        }
+        out += rows.join('\n') + '\n\n';
+      }
+      return out;
+    }
+
+    function updatePlayVisuals(song, t, force) {
+      drawTabCanvas(song, t);
+
+      var sl = document.getElementById('play-slider');
+      var tl = document.getElementById('play-time-lbl');
+      if (sl && !player.scrubbing) sl.value = String(Math.min(song.duration, t));
+      if (tl) tl.textContent = fmtTime(t);
+
+      var chs = song.chords || [];
+      var ci = 0;
+      for (var i = 0; i < chs.length; i++) { if (chs[i].t <= t + 0.05) ci = i; else break; }
+      var curC = chs[ci] ? chs[ci].c : 'Em';
+      var nxtC = chs[ci + 1] ? chs[ci + 1].c : null;
+      var cKey = ci + '_' + state.powerMode;
+
+      if (force || cKey !== player.domChord) {
+        player.domChord = cKey;
+        var res = resolveChord(curC, state.powerMode);
+        var resN = nxtC ? resolveChord(nxtC, state.powerMode) : null;
+        var slot = document.getElementById('live-chord-svg');
+        var nm = document.getElementById('live-chord-name');
+        var lb = document.getElementById('live-chord-lbl');
+        var nx = document.getElementById('live-chord-next');
+        if (slot) slot.innerHTML = renderChordSVG(curC, false, 1);
+        if (nm) nm.textContent = res.name;
+        if (lb) lb.textContent = res.data.label;
+        if (nx) nx.textContent = resN ? ('Suivant : ' + resN.name) : 'Fin du morceau';
+      }
+
+      var lines = song.lines || [];
+      var actL = -1;
+      for (var l = 0; l < lines.length; l++) {
+        if (t >= lines[l].t - 0.05 && t < lines[l].end) { actL = l; break; }
+      }
+      if (actL === -1 && lines.length && t >= lines[lines.length - 1].end) actL = lines.length - 1;
+
+      if (force || actL !== player.domLine) {
+        player.domLine = actL;
+        document.querySelectorAll('.lyric-line').forEach(function (el) {
+          el.classList.toggle('active', Number(el.getAttribute('data-idx')) === actL);
+        });
+        var aEl = document.querySelector('.lyric-line[data-idx="' + actL + '"]');
+        var box = document.getElementById('lyrics-scroller');
+        if (aEl && box) box.scrollTop = Math.max(0, aEl.offsetTop - box.clientHeight * 0.28);
+      }
+
+      var tKey = actL + '_';
+      if (actL >= 0 && lines[actL]) {
+        (lines[actL].tokens || []).forEach(function (tk, k) {
+          if (t >= tk.t - 0.04 && t < tk.end) tKey = actL + '_' + k;
+        });
+      }
+      if (force || tKey !== player.domTok) {
+        player.domTok = tKey;
+        document.querySelectorAll('.word-token').forEach(function (el) {
+          var t0 = Number(el.getAttribute('data-t')), t1 = Number(el.getAttribute('data-end'));
+          var wt = el.querySelector('.word-txt'), cc = el.querySelector('.chord-chip');
+          if (wt) wt.classList.toggle('lit', t >= t0 - 0.04 && t < t1);
+          if (cc) cc.classList.toggle('pulse', t >= t0 - 0.05 && t < t1 + 0.2);
+        });
+      }
+    }
+
+    function renderPlayTab() {
+      var song = getActiveSong();
+      player.domChord = ''; player.domLine = -1; player.domTok = '';
+      var lp = getLoopWindow(song);
+
+      var lyricsHTML = (song.lines || []).map(function (ln, idx) {
+        var showSec = idx === 0 || song.lines[idx - 1].section !== ln.section;
+        var toks = (ln.tokens || []).map(function (tk) {
+          var disp = tk.chord ? resolveChord(tk.chord, state.powerMode).name : null;
+          var isP = disp && /5$/.test(disp);
+          return '<span class="word-token' + (disp ? '' : ' plain') + '" data-t="' + tk.t + '" data-end="' + tk.end + '" data-ch="' + esc(tk.chord || '') + '">'
+            + (disp ? '<span class="chord-chip' + (isP ? ' power' : '') + '">' + esc(disp) + '</span>' : '')
+            + '<span class="word-txt">' + esc(tk.text) + '</span>'
+            + '</span>';
+        }).join('');
+        return '<div class="lyric-line" data-idx="' + idx + '">'
+          + (showSec ? '<div><span class="sec-tag">' + esc(ln.section) + '</span></div>' : '')
+          + '<div class="words-wrap">' + toks + '</div>'
+          + '</div>';
+      }).join('');
+
+      var html = ''
+        + '<div class="card">'
+        + '  <div class="card-header">'
+        + '    <div>'
+        + '      <span class="eyebrow">' + esc(song.artist) + ' • ' + song.bpm + ' BPM</span>'
+        + '      <h2 class="card-title">' + esc(song.title) + '</h2>'
+        + '    </div>'
+        + '    <div style="display:flex;gap:6px;flex-wrap:wrap;">'
+        + '      <button type="button" id="btn-sheet-toggle" class="pill-toggle' + (state.showSheet ? ' active-mint' : '') + '">🎼 Vue Partition</button>'
+        + '      <button type="button" id="btn-simp-toggle" class="pill-toggle' + (state.simplifyRoot ? ' active-amber' : '') + '">' + (state.simplifyRoot ? '✓ Simplifié' : 'Simplifier') + '</button>'
+        + '    </div>'
+        + '  </div>'
+
+        + '  <canvas id="tab-canvas"></canvas>'
+
+        + '  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--text-sec);">'
+        + '    <span><b style="color:#94A3B8;">● 0</b> Vide</span>'
+        + '    <span><b style="color:#38BDF8;">● 1</b> Index</span>'
+        + '    <span><b style="color:#10B981;">● 2</b> Majeur</span>'
+        + '    <span><b style="color:#F59E0B;">● 3</b> Annulaire</span>'
+        + '    <span><b style="color:#FF4D6D;">● 4</b> Auriculaire</span>'
+        + '  </div>'
+        + (state.showSheet ? '<div class="sheet-overview">' + esc(buildStaticAsciiOverview(song)) + '</div>' : '')
+        + '</div>'
+
+        + '<div class="player-split">'
+        + '  <div class="card" style="margin-bottom:0;">'
+        + '    <div class="card-header">'
+        + '      <span class="eyebrow">Paroles &amp; Accords Synchronisés</span>'
+        + '      <button type="button" id="btn-tapsync" class="badge b-amber">⏱ Tap-Sync</button>'
+        + '    </div>'
+        + '    <div id="lyrics-scroller" class="lyrics-box">' + lyricsHTML + '</div>'
+        + '  </div>'
+
+        + '  <div class="card" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;">'
+        + '    <div class="card-header">'
+        + '      <span class="eyebrow">Accord à jouer</span>'
+        + '      <button type="button" id="btn-hear-chord" class="badge b-indigo">🔊 Écouter</button>'
+        + '    </div>'
+        + '    <div style="display:flex;align-items:center;gap:10px;">'
+        + '      <div id="live-chord-svg"></div>'
+        + '      <div>'
+        + '        <div id="live-chord-name" style="font-size:28px;font-weight:900;color:#FFF;">Em</div>'
+        + '        <div id="live-chord-lbl" style="font-size:12px;color:var(--text-sec);">Mi mineur</div>'
+        + '        <div id="live-chord-next" style="font-size:11.5px;font-weight:700;color:#6EE7B7;margin-top:8px;">Suivant : G</div>'
+        + '      </div>'
+        + '    </div>'
+        + '  </div>'
+        + '</div>'
+
+        + '<div class="card">'
+        + '  <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--text-sec);margin-bottom:11px;">'
+        + '    <span id="play-time-lbl">' + fmtTime(player.time) + '</span>'
+        + '    <input id="play-slider" type="range" min="0" max="' + song.duration + '" step="0.05" value="' + Math.min(song.duration, player.time) + '">'
+        + '    <span>' + fmtTime(song.duration) + '</span>'
+        + '  </div>'
+
+        + '  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">'
+        + '    <button type="button" id="btn-restart" class="btn btn-soft" style="padding:10px 14px;">⏮</button>'
+        + '    <button type="button" id="btn-play-main" class="btn btn-primary" style="flex:1;min-width:130px;">' + (player.playing ? '⏸ Pause' : '▶ Lecture') + '</button>'
+        + '    <button type="button" id="btn-loop-sec" class="btn btn-soft" style="font-size:12.5px;">' + (lp ? ('🔁 ' + esc(lp.name)) : '🔁 Boucle') + '</button>'
+        + '  </div>'
+
+        + '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+        + '    <div style="display:flex;gap:5px;align-items:center;">'
+        + '      <span style="font-size:11.5px;color:var(--text-sec);font-weight:700;">Vitesse :</span>'
+        +        [0.5, 0.75, 1.0].map(function (sp) {
+                   return '<button type="button" class="pill-toggle sp-btn' + (state.speed === sp ? ' active-coral' : '') + '" data-sp="' + sp + '">' + Math.round(sp * 100) + '%</button>';
+                 }).join('')
+        + '    </div>'
+        + '    <div style="display:flex;gap:6px;">'
+        + '      <button type="button" id="btn-mute-gtr" class="pill-toggle' + (!state.guitarMuted ? ' active-mint' : '') + '">' + (state.guitarMuted ? '🔇 Muet' : '🔊 Guitare') + '</button>'
+        + '      <button type="button" id="btn-metro" class="pill-toggle' + (state.metro ? ' active-amber' : '') + '">🥁 Clic</button>'
+        + '    </div>'
+        + '  </div>'
+        + '</div>'
+
+        + '<div class="card" style="padding:13px 15px;border-color:rgba(99,102,241,0.28);">'
+        + '  <span class="eyebrow" style="color:#A5B4FC;">💡 Astuce Coach</span>'
+        + '  <p class="card-desc">' + esc(song.tip || '') + '</p>'
+        + '</div>';
+
+      document.getElementById('app-main').innerHTML = html;
+
+      // Événements Jouer
+      document.getElementById('btn-play-main').onclick = togglePlayback;
+      document.getElementById('btn-restart').onclick = function () {
+        var l = getLoopWindow(song);
+        player.time = l ? l.start : 0;
+        syncNoteCursor(song, player.time);
+        updatePlayVisuals(song, player.time, true);
+      };
+      document.getElementById('btn-loop-sec').onclick = function () {
+        var secs = song.sections || [];
+        if (!secs.length) return;
+        state.loopIdx = (state.loopIdx + 1 >= secs.length) ? -1 : (state.loopIdx + 1);
+        var l = getLoopWindow(song);
+        if (l) { player.time = l.start; syncNoteCursor(song, player.time); showToast('Boucle sur : ' + l.name); }
+        else showToast('Boucle désactivée');
+        renderPlayTab();
+      };
+      document.getElementById('btn-sheet-toggle').onclick = function () {
+        state.showSheet = !state.showSheet;
+        renderPlayTab();
+      };
+      document.getElementById('btn-simp-toggle').onclick = function () {
+        state.simplifyRoot = !state.simplifyRoot;
+        saveState();
+        renderPlayTab();
+      };
+      document.getElementById('btn-hear-chord').onclick = function () {
+        var chs = song.chords || [], ci = 0;
+        for (var i = 0; i < chs.length; i++) { if (chs[i].t <= player.time + 0.05) ci = i; }
+        strumChord(chs[ci] ? chs[ci].c : 'Em');
+      };
+      document.getElementById('btn-tapsync').onclick = function () { openTapSyncModal(song); };
+
+      var sl = document.getElementById('play-slider');
+      sl.oninput = function () {
+        player.scrubbing = true;
+        player.time = Number(sl.value) || 0;
+        syncNoteCursor(song, player.time);
+        updatePlayVisuals(song, player.time, false);
+      };
+      sl.onchange = function () { player.scrubbing = false; };
+
+      document.querySelectorAll('.sp-btn').forEach(function (b) {
+        b.onclick = function () {
+          state.speed = Number(b.getAttribute('data-sp')) || 1.0;
+          saveState();
+          renderPlayTab();
+        };
+      });
+      document.getElementById('btn-mute-gtr').onclick = function () {
+        state.guitarMuted = !state.guitarMuted; saveState(); renderPlayTab();
+      };
+      document.getElementById('btn-metro').onclick = function () {
+        state.metro = !state.metro; saveState();
+        if (state.metro) playClick(true);
+        renderPlayTab();
+      };
+
+      document.querySelectorAll('.word-token').forEach(function (el) {
+        el.onclick = function () {
+          player.time = Number(el.getAttribute('data-t')) || 0;
+          syncNoteCursor(song, player.time);
+          updatePlayVisuals(song, player.time, true);
+          var c = el.getAttribute('data-ch');
+          if (c) strumChord(c);
+        };
+      });
+
+      // Scrub tactile sur la tablature
+      var cv = document.getElementById('tab-canvas');
+      if (cv) {
+        var st = function (x) { player.dragging = true; player.dragX = x; player.dragT = player.time; };
+        var mv = function (x) {
+          if (!player.dragging) return;
+          player.time = Math.max(0, Math.min(song.duration, player.dragT - (x - player.dragX) / 85));
+          syncNoteCursor(song, player.time);
+          updatePlayVisuals(song, player.time, false);
+        };
+        var en = function () { player.dragging = false; };
+        cv.addEventListener('touchstart', function (e) { if (e.touches[0]) st(e.touches[0].clientX); }, { passive: true });
+        cv.addEventListener('touchmove', function (e) { if (e.touches[0]) mv(e.touches[0].clientX); }, { passive: true });
+        cv.addEventListener('touchend', en);
+        cv.addEventListener('mousedown', function (e) { st(e.clientX); });
+        window.onmousemove = function (e) { mv(e.clientX); };
+        window.onmouseup = en;
+      }
+
+      updatePlayVisuals(song, player.time, true);
+    }
+
+    // Modale Tap-Sync pour caler chaque ligne sur la vraie musique
+    function openTapSyncModal(song) {
+      stopPlayback();
+      var lines = song.lines || [];
+      if (!lines.length) return;
+      var idx = 0, tStart = 0, stamps = [];
+
+      function paint() {
+        var ln = lines[idx];
+        var preview = ln ? (ln.tokens || []).map(function (t) { return t.text; }).join(' ') : 'Terminé !';
+        var html = ''
+          + '<div class="modal-sheet">'
+          + '  <div class="card-header">'
+          + '    <div><span class="eyebrow">Synchronisation Rythmique</span><h3 class="card-title">Tap-Sync : ' + esc(song.title) + '</h3></div>'
+          + '    <button type="button" id="ts-close" class="btn btn-soft btn-sm">✕</button>'
+          + '  </div>'
+          + '  <p class="card-desc" style="margin-bottom:14px;">Lance la chanson originale à côté et touche le bouton ci-dessous au début de chaque phrase (' + (idx + 1) + ' / ' + lines.length + ') :</p>'
+          + '  <div style="background:#0E121B;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;margin-bottom:14px;">'
+          + '    <div style="font-size:11px;color:#FF8FA3;font-weight:800;margin-bottom:4px;">PHRASE À CALER</div>'
+          + '    <div style="font-size:17px;font-weight:800;">' + esc(preview) + '</div>'
+          + '  </div>'
+          + '  <button type="button" id="ts-tap-btn" class="btn btn-primary" style="width:100%;min-height:60px;font-size:16px;">👇 TAPER AU DÉBUT DE LA PHRASE</button>'
+          + '</div>';
+        openModal(html);
+        document.getElementById('ts-close').onclick = closeModal;
+        document.getElementById('ts-tap-btn').onclick = function () {
+          var now = performance.now();
+          if (idx === 0) { tStart = now; stamps.push(0); }
+          else stamps.push(Number(((now - tStart) / 1000).toFixed(2)));
+          playClick(true);
+          idx++;
+          if (idx < lines.length) {
+            paint();
+          } else {
+            for (var i = 0; i < lines.length; i++) {
+              var s0 = stamps[i];
+              var s1 = (i + 1 < stamps.length) ? Math.max(s0 + 1.2, stamps[i + 1]) : (s0 + 4);
+              lines[i].t = s0; lines[i].end = s1;
+              var tks = lines[i].tokens || [];
+              var step = (s1 - s0) / Math.max(1, tks.length);
+              tks.forEach(function (tk, k) {
+                tk.t = Number((s0 + k * step).toFixed(2));
+                tk.end = Number((s0 + (k + 1) * step).toFixed(2));
+              });
+            }
+            song.duration = Math.max(song.duration, lines[lines.length - 1].end + 1);
+            saveState();
+            closeModal();
+            player.time = 0;
+            renderPlayTab();
+            showToast('Synchronisation enregistrée ! ⏱️');
+          }
+        };
+      }
+      paint();
+    }
+
+    // =====================================================================
+    // 6. ONGLET 2 : MORCEAUX (BIBLIOTHÈQUE + FILTRE)
+    // =====================================================================
+    var songFilter = 'all';
+
+    function renderSongsTab() {
+      var all = getAllSongs().filter(function (s) {
+        if (songFilter === 'clean') return s.tone === 'clean';
+        if (songFilter === 'overdrive') return s.tone === 'overdrive';
+        if (songFilter === 'custom') return !s.builtin;
+        return true;
+      });
+
+      var cards = all.map(function (s) {
+        var isCur = s.id === state.activeSongId;
+        return ''
+          + '<div class="card" style="border-color:' + (isCur ? 'rgba(255,77,109,0.55)' : 'var(--line)') + ';">'
+          + '  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">'
+          + '    <div>'
+          + '      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px;">'
+          + '        <span class="badge ' + (s.tone === 'overdrive' ? 'b-coral' : 'b-mint') + '">' + (s.tone === 'overdrive' ? '⚡ Overdrive' : '✨ Clean') + '</span>'
+          + '        <span class="badge b-slate">' + s.bpm + ' BPM</span>'
+          + '        <span class="badge b-indigo">' + esc(s.level || (s.builtin ? 'Débutant' : 'Importé')) + '</span>'
+          + '      </div>'
+          + '      <h3 class="card-title">' + esc(s.title) + '</h3>'
+          + '      <p class="card-desc">' + esc(s.artist) + '</p>'
+          + '    </div>'
+          + '    <div style="display:flex;gap:6px;">'
+          +        (!s.builtin ? '<button type="button" class="btn btn-soft btn-sm del-song-btn" data-id="' + esc(s.id) + '" title="Supprimer">🗑️</button>' : '')
+          + '      <button type="button" class="btn ' + (isCur ? 'btn-primary' : 'btn-indigo') + ' btn-sm load-song-btn" data-id="' + esc(s.id) + '">' + (isCur ? 'En cours ▶' : 'Jouer ▶') + '</button>'
+          + '    </div>'
+          + '  </div>'
+          + '</div>';
+      }).join('');
+
+      var html = ''
+        + '<div class="card">'
+        + '  <div class="card-header">'
+        + '    <div><span class="eyebrow">Répertoire Guitare</span><h2 class="card-title">Choisir un morceau</h2></div>'
+        + '    <button type="button" id="goto-add-btn" class="btn btn-primary btn-sm">+ Ajouter</button>'
+        + '  </div>'
+        + '  <div style="display:flex;gap:6px;flex-wrap:wrap;">'
+        +      [
+                 { id: 'all', lbl: 'Tous' },
+                 { id: 'overdrive', lbl: '⚡ Rock / Riff' },
+                 { id: 'clean', lbl: '✨ Clean' },
+                 { id: 'custom', lbl: '📂 Mes imports (' + state.customSongs.length + ')' }
+               ].map(function (f) {
+                 return '<button type="button" class="pill-toggle s-filt' + (songFilter === f.id ? ' active-coral' : '') + '" data-f="' + f.id + '">' + f.lbl + '</button>';
+               }).join('')
+        + '  </div>'
+        + '</div>'
+        + (cards || '<div class="card"><p class="card-desc">Aucun morceau dans cette catégorie. Utilise l\'onglet <b>Ajouter +</b> pour importer n\'importe quelle chanson !</p></div>');
+
+      document.getElementById('app-main').innerHTML = html;
+
+      document.getElementById('goto-add-btn').onclick = function () { state.tab = 'add'; renderApp(); };
+      document.querySelectorAll('.s-filt').forEach(function (b) {
+        b.onclick = function () { songFilter = b.getAttribute('data-f'); renderSongsTab(); };
+      });
+      document.querySelectorAll('.load-song-btn').forEach(function (b) {
+        b.onclick = function () {
+          state.activeSongId = b.getAttribute('data-id');
+          var s = getActiveSong();
+          state.toneMode = s.tone === 'clean' ? 'clean' : 'overdrive';
+          state.loopIdx = -1;
+          player.time = 0;
+          state.tab = 'play';
+          saveState();
+          renderApp();
+        };
+      });
+      document.querySelectorAll('.del-song-btn').forEach(function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute('data-id');
+          state.customSongs = state.customSongs.filter(function (x) { return x.id !== id; });
+          if (state.activeSongId === id) state.activeSongId = BUILTIN_SONGS[0].id;
+          saveState();
+          renderSongsTab();
+          showToast('Morceau supprimé');
+        };
+      });
+    }
+
+    // =====================================================================
+    // 7. ONGLET 3 : PROGRESSER (SCHÉMAS VISUELS + 4 EXERCICES INTERACTIFS)
+    // =====================================================================
+    var exTimers = { chord: null, strum: null, spider: null };
+
+    function stopAllExerciseTimers() {
+      ['chord', 'strum', 'spider'].forEach(function (k) {
+        if (exTimers[k]) { clearInterval(exTimers[k]); exTimers[k] = null; }
+      });
+    }
+
+    // État local des exercices
+    var exState = {
+      hiString: 5, // corde mise en surbrillance sur le schéma Tab vs Guitare
+      pairIdx: 0,
+      pairBpm: 65,
+      pairRunning: false,
+      pairSecLeft: 60,
+      pairBeat: 0,
+      pairSide: 0,
+      pairSwitches: 0,
+      strumIdx: 1,
+      strumBpm: 76,
+      strumRunning: false,
+      strumStep: -1,
+      spiderBpm: 80,
+      spiderRunning: false,
+      spiderStr: 5, // démarre sur Mi grave (5) -> monte vers Mi aigu (0)
+      spiderFret: 1,
+      quizQ: null,
+      quizScore: 0,
+      quizTotal: 0,
+      quizFeedback: ''
+    };
+
+    var CHORD_PAIRS = [
+      { key: 'Em-G', a: 'Em', b: 'G', label: 'Em ↔ G (Classique débutant)' },
+      { key: 'Am-C', a: 'Am', b: 'C', label: 'Am ↔ C (1 seul doigt bouge !)' },
+      { key: 'G-D',  a: 'G',  b: 'D', label: 'G ↔ D (Pop / Rock)' },
+      { key: 'E5-A5',a: 'E5', b: 'A5',label: 'E5 ↔ A5 (Power Chords 2 doigts)' },
+      { key: 'C-G',  a: 'C',  b: 'G', label: 'C ↔ G (Indispensable)' }
+    ];
+
+    var STRUM_PATTERNS = [
+      { name: 'Rock Binaire', chord: 'E5', tone: 'overdrive', steps: ['D', '.', 'D', '.', 'D', '.', 'D', '.'] },
+      { name: 'Pop Universel (Feu de camp)', chord: 'G', tone: 'clean', steps: ['D', '.', 'D', 'U', '.', 'U', 'D', 'U'] },
+      { name: 'Punk Palm-Mute', chord: 'A5', tone: 'overdrive', pm: true, steps: ['PM', 'PM', 'PM', 'D', 'PM', 'PM', 'PM', 'D'] },
+      { name: 'Ballade Fluide', chord: 'Em7', tone: 'clean', steps: ['D', '.', 'D', '.', 'D', 'U', 'D', 'U'] }
+    ];
+
+    function renderLearnTab() {
+      stopAllExerciseTimers();
+      exState.pairRunning = false;
+      exState.strumRunning = false;
+      exState.spiderRunning = false;
+
+      var segHTML = ''
+        + '<div class="segmented">'
+        + '  <button type="button" class="seg-btn' + (state.learnSection === 'schemas' ? ' active' : '') + '" id="seg-schemas">📐 Schémas Clés</button>'
+        + '  <button type="button" class="seg-btn' + (state.learnSection === 'exercises' ? ' active' : '') + '" id="seg-exercises">🎯 Exercices Interactifs</button>'
+        + '</div>';
+
+      var bodyHTML = state.learnSection === 'schemas' ? buildSchemasHTML() : buildExercisesHTML();
+      document.getElementById('app-main').innerHTML = segHTML + bodyHTML;
+
+      document.getElementById('seg-schemas').onclick = function () {
+        state.learnSection = 'schemas'; renderLearnTab();
+      };
+      document.getElementById('seg-exercises').onclick = function () {
+        state.learnSection = 'exercises'; renderLearnTab();
+      };
+
+      if (state.learnSection === 'schemas') bindSchemasEvents();
+      else bindExercisesEvents();
+    }
+
+    function buildSchemasHTML() {
+      // Schéma 1 : Comparaison interactive Guitare dans les bras vs Tablature
+      var strLabelsReal = [
+        { sTop: 5, name: '6e • Mi grave (E)', note: 'La plus grosse corde (en haut sous ton menton)' },
+        { sTop: 4, name: '5e • La (A)', note: 'Corde des Power Chords' },
+        { sTop: 3, name: '4e • Ré (D)', note: 'Milieu grave' },
+        { sTop: 2, name: '3e • Sol (G)', note: 'Milieu aigu' },
+        { sTop: 1, name: '2e • Si (B)', note: 'Fine' },
+        { sTop: 0, name: '1re • Mi aigu (e)', note: 'La plus fine (tout en bas vers tes genoux)' }
+      ];
+
+      var realRows = strLabelsReal.map(function (r, idx) {
+        var active = exState.hiString === r.sTop;
+        var y = 18 + idx * 18;
+        var thick = (3.1 - idx * 0.38).toFixed(1);
+        return '<g class="tap-str-svg" data-stop="' + r.sTop + '" style="cursor:pointer;">'
+          + '<rect x="0" y="' + (y - 8) + '" width="230" height="16" fill="' + (active ? 'rgba(255,77,109,0.18)' : 'transparent') + '" rx="4"/>'
+          + '<line x1="10" y1="' + y + '" x2="145" y2="' + y + '" stroke="' + (active ? '#FF4D6D' : '#CBD5E1') + '" stroke-width="' + thick + '"/>'
+          + '<text x="153" y="' + (y + 3.5) + '" fill="' + (active ? '#FF8FA3' : '#94A3B8') + '" font-size="9.5" font-weight="800">' + r.name + '</text>'
+          + '</g>';
+      }).join('');
+
+      var tabRows = [0, 1, 2, 3, 4, 5].map(function (sTop, idx) {
+        var active = exState.hiString === sTop;
+        var y = 18 + idx * 18;
+        var lbl = sTop === 0 ? 'e (1re fine)' : sTop === 5 ? 'E (6e grosse)' : STR_NAMES[sTop];
+        return '<g class="tap-str-svg" data-stop="' + sTop + '" style="cursor:pointer;">'
+          + '<rect x="0" y="' + (y - 8) + '" width="230" height="16" fill="' + (active ? 'rgba(16,185,129,0.18)' : 'transparent') + '" rx="4"/>'
+          + '<line x1="10" y1="' + y + '" x2="145" y2="' + y + '" stroke="' + (active ? '#10B981' : '#64748B') + '" stroke-width="' + (1.1 + idx * 0.35).toFixed(1) + '"/>'
+          + (active ? '<circle cx="78" cy="' + y + '" r="6.5" fill="#10B981"/><text x="78" y="' + (y + 3) + '" text-anchor="middle" fill="#0B0E14" font-size="8.5" font-weight="900">0</text>' : '')
+          + '<text x="153" y="' + (y + 3.5) + '" fill="' + (active ? '#6EE7B7' : '#94A3B8') + '" font-size="9.5" font-weight="800">' + lbl + '</text>'
+          + '</g>';
+      }).join('');
+
+      var dictChords = ['Em', 'Am', 'E', 'A', 'D', 'G', 'C', 'Dm', 'Fmaj7', 'E5', 'A5', 'D5', 'G5', 'C5'];
+      var dictPills = dictChords.map(function (c) {
+        return '<button type="button" class="dict-pill' + (state.selectedDictChord === c ? ' selected' : '') + '" data-ch="' + c + '">' + c + '</button>';
+      }).join('');
+      var selChordInfo = resolveChord(state.selectedDictChord, false);
+
+      return ''
+        // SCHÉMA 1 : LIRE UNE TABLATURE SANS S'INVERSER + NUMÉROS DES DOIGTS
+        + '<div class="card">'
+        + '  <span class="eyebrow">Schéma 1 • Repère Visuel Fondamental</span>'
+        + '  <h2 class="card-title">Lire une Tablature sans s\'inverser</h2>'
+        + '  <p class="card-desc" style="margin-bottom:12px;">Piège n°1 des débutants : sur une tablature, la <b>grosse corde Mi grave (E) est tout en bas</b> ! Touche n\'importe quelle corde ci-dessous pour l\'écouter et voir où elle se trouve :</p>'
+
+        + '  <div class="grid-2 grid-2-sm">'
+        + '    <div style="background:#0E121B;border:1px solid var(--line);border-radius:14px;padding:11px;">'
+        + '      <div style="font-size:11px;font-weight:800;color:#FF8FA3;margin-bottom:6px;">🎸 VUE DANS TES BRAS (DEBOUT)</div>'
+        + '      <svg width="100%" viewBox="0 0 235 122">' + realRows + '</svg>'
+        + '    </div>'
+        + '    <div style="background:#0E121B;border:1px solid var(--line);border-radius:14px;padding:11px;">'
+        + '      <div style="font-size:11px;font-weight:800;color:#6EE7B7;margin-bottom:6px;">🎼 VUE SUR LA TABLATURE (ÉCRAN)</div>'
+        + '      <svg width="100%" viewBox="0 0 235 122">' + tabRows + '</svg>'
+        + '    </div>'
+        + '  </div>'
+
+        + '  <div style="margin-top:12px;background:#0E121B;border:1px solid var(--line);border-radius:14px;padding:11px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700;">'
+        + '    <span>🖐️ Main sur le manche :</span>'
+        + '    <span style="color:#38BDF8;">1 = Index</span>'
+        + '    <span style="color:#10B981;">2 = Majeur</span>'
+        + '    <span style="color:#F59E0B;">3 = Annulaire</span>'
+        + '    <span style="color:#FF4D6D;">4 = Auriculaire</span>'
+        + '  </div>'
+        + '</div>'
+
+        // SCHÉMA 2 : MÉDIATOR, ALLER-RETOUR & PALM MUTE ÉLECTRIQUE
+        + '<div class="card">'
+        + '  <span class="eyebrow" style="color:#6EE7B7;">Schéma 2 • Technique Guitare Électrique</span>'
+        + '  <h2 class="card-title">Médiator, Aller-Retour (↓ ↑) &amp; Palm Mute</h2>'
+        + '  <p class="card-desc" style="margin-bottom:12px;">Sur électrique, inutile de gratter fort : laisse dépasser seulement <b>3 à 4 mm</b> de la pointe du médiator. Pour un son rock étouffé (<i>Palm Mute</i>), pose légèrement la tranche de ta paume contre le chevalet :</p>'
+
+        + '  <div style="background:#0E121B;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;">'
+        + '    <svg width="100%" viewBox="0 0 420 110">'
+        + '      <rect x="14" y="16" width="118" height="78" rx="12" fill="#151A24" stroke="rgba(255,255,255,0.1)"/>'
+        + '      <path d="M56 32 C72 28, 86 38, 73 72 C67 84, 61 84, 55 72 C42 38, 48 28, 56 32 Z" fill="#FF4D6D"/>'
+        + '      <line x1="42" y1="67" x2="88" y2="67" stroke="#FCD34D" stroke-width="2" stroke-dasharray="3 3"/>'
+        + '      <text x="73" y="103" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="700">Laisser 4 mm dépasser</text>'
+
+        + '      <rect x="146" y="16" width="116" height="78" rx="12" fill="#151A24" stroke="rgba(255,255,255,0.1)"/>'
+        + '      <text x="180" y="58" text-anchor="middle" fill="#38BDF8" font-size="26" font-weight="900">↓</text>'
+        + '      <text x="180" y="76" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="700">Bas (Temps)</text>'
+        + '      <text x="228" y="58" text-anchor="middle" fill="#10B981" font-size="26" font-weight="900">↑</text>'
+        + '      <text x="228" y="76" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="700">Haut (&amp;)</text>'
+
+        + '      <rect x="276" y="16" width="130" height="78" rx="12" fill="#151A24" stroke="rgba(255,255,255,0.1)"/>'
+        + '      <rect x="378" y="28" width="12" height="52" rx="3" fill="#64748B"/>'
+        + '      <line x1="286" y1="40" x2="380" y2="40" stroke="#CBD5E1" stroke-width="1.5"/>'
+        + '      <line x1="286" y1="54" x2="380" y2="54" stroke="#CBD5E1" stroke-width="2"/>'
+        + '      <line x1="286" y1="68" x2="380" y2="68" stroke="#CBD5E1" stroke-width="2.5"/>'
+        + '      <ellipse cx="368" cy="54" rx="13" ry="24" fill="rgba(245,158,11,0.38)" stroke="#F59E0B" stroke-width="1.8"/>'
+        + '      <text x="341" y="88" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="800">Zone Palm Mute</text>'
+        + '    </svg>'
+        + '  </div>'
+
+        + '  <div class="grid-2">'
+        + '    <button type="button" id="demo-open-strum" class="btn btn-soft btn-sm">🔊 Écouter Accord Ouvert (E5)</button>'
+        + '    <button type="button" id="demo-pm-strum" class="btn btn-indigo btn-sm">🔇 Écouter Palm Mute (P.M.)</button>'
+        + '  </div>'
+        + '</div>'
+
+        // SCHÉMA 3 : DICTIONNAIRE INTERACTIF D'ACCORDS & POWER CHORDS
+        + '<div class="card">'
+        + '  <span class="eyebrow" style="color:#A5B4FC;">Schéma 3 • Dictionnaire Interactif</span>'
+        + '  <h2 class="card-title">Accords Essentiels &amp; Power Chords</h2>'
+        + '  <p class="card-desc" style="margin-bottom:12px;">Touche un accord pour afficher le placement exact des doigts et entendre sa sonorité :</p>'
+        + '  <div class="chord-dict-grid" style="margin-bottom:14px;">' + dictPills + '</div>'
+        + '  <div style="background:#0E121B;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:space-around;gap:12px;flex-wrap:wrap;">'
+        + '    <div>' + renderChordSVG(state.selectedDictChord, true, 1.18) + '</div>'
+        + '    <div style="max-width:240px;">'
+        + '      <span class="badge ' + (/5$/.test(state.selectedDictChord) ? 'b-amber' : 'b-indigo') + '">' + (/5$/.test(state.selectedDictChord) ? 'Power Chord Rock (2 doigts)' : 'Accord Standard') + '</span>'
+        + '      <h3 style="font-size:26px;font-weight:900;margin:6px 0 2px 0;">' + esc(selChordInfo.name) + '</h3>'
+        + '      <p class="card-desc" style="margin-bottom:10px;">' + esc(selChordInfo.data.label) + '</p>'
+        + '      <button type="button" id="btn-dict-strum" class="btn btn-primary btn-sm">🔊 Gratter ' + esc(selChordInfo.name) + '</button>'
+        + '    </div>'
+        + '  </div>'
+        + '</div>';
+    }
+
+    function bindSchemasEvents() {
+      document.querySelectorAll('.tap-str-svg').forEach(function (g) {
+        g.onclick = function () {
+          var sTop = Number(g.getAttribute('data-stop')) || 0;
+          exState.hiString = sTop;
+          pluckString(sTop, 0, 1.1, { force: true, tone: 'clean' });
+          renderLearnTab();
+        };
+      });
+
+      document.getElementById('demo-open-strum').onclick = function () {
+        strumChord('E5', { forceNormal: true, tone: 'overdrive', palmMute: false });
+      };
+      document.getElementById('demo-pm-strum').onclick = function () {
+        [0, 160, 320, 480].forEach(function (ms) {
+          setTimeout(function () {
+            strumChord('E5', { forceNormal: true, tone: 'overdrive', palmMute: true });
+          }, ms);
+        });
+      };
+
+      document.querySelectorAll('.dict-pill').forEach(function (b) {
+        b.onclick = function () {
+          state.selectedDictChord = b.getAttribute('data-ch');
+          strumChord(state.selectedDictChord, { forceNormal: true });
+          renderLearnTab();
+        };
+      });
+
+      document.getElementById('btn-dict-strum').onclick = function () {
+        strumChord(state.selectedDictChord, { forceNormal: true });
+      };
+    }
+
+    // --- SECTION B : 4 EXERCICES INTERACTIFS ---
+    function generateQuizQuestion() {
+      var pool = ['Em', 'Am', 'G', 'D', 'C', 'E', 'E5', 'A5'];
+      var correct = pool[Math.floor(Math.random() * pool.length)];
+      var choices = [correct];
+      while (choices.length < 4) {
+        var pick = pool[Math.floor(Math.random() * pool.length)];
+        if (choices.indexOf(pick) === -1) choices.push(pick);
+      }
+      choices.sort(function () { return Math.random() - 0.5; });
+      return { answer: correct, choices: choices };
+    }
+
+    function buildExercisesHTML() {
+      var pair = CHORD_PAIRS[exState.pairIdx] || CHORD_PAIRS[0];
+      var bestPair = state.scores.chordBest[pair.key] || 0;
+      var pat = STRUM_PATTERNS[exState.strumIdx] || STRUM_PATTERNS[0];
+      if (!exState.quizQ) exState.quizQ = generateQuizQuestion();
+
+      // Mini manche SVG pour l'exercice Déliateur "L'Araignée" 1-2-3-4
+      var spiderSVG = '<svg width="100%" viewBox="0 0 320 116">';
+      for (var f = 0; f <= 4; f++) {
+        var fx = 36 + f * 66;
+        spiderSVG += '<line x1="' + fx + '" y1="14" x2="' + fx + '" y2="100" stroke="' + (f === 0 ? '#F8FAFC' : 'rgba(255,255,255,0.18)') + '" stroke-width="' + (f === 0 ? '4' : '1.5') + '"/>';
+        if (f > 0) spiderSVG += '<text x="' + (fx - 33) + '" y="112" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="800">Case ' + f + '</text>';
+      }
+      for (var s = 0; s < 6; s++) {
+        var sy = 16 + s * 16.5;
+        spiderSVG += '<text x="16" y="' + (sy + 3.5) + '" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="800">' + STR_NAMES[s] + '</text>';
+        spiderSVG += '<line x1="36" y1="' + sy + '" x2="300" y2="' + sy + '" stroke="rgba(203,213,225,0.45)" stroke-width="' + (1 + s * 0.3) + '"/>';
+        if (s === exState.spiderStr) {
+          var cx = 36 + (exState.spiderFret - 0.5) * 66;
+          var col = fingerColor(exState.spiderFret);
+          spiderSVG += '<circle cx="' + cx + '" cy="' + sy + '" r="8" fill="' + col + '"/>';
+          spiderSVG += '<text x="' + cx + '" y="' + (sy + 3.5) + '" text-anchor="middle" fill="#0B0E14" font-size="10" font-weight="900">' + exState.spiderFret + '</text>';
+        }
+      }
+      spiderSVG += '</svg>';
+
+      return ''
+        // EXERCICE 1 : CHRONO CHANGEMENT D'ACCORDS (60 SECONDES)
+        + '<div class="card">'
+        + '  <div class="card-header">'
+        + '    <div><span class="eyebrow">Exercice 1 • Fluidité Main Gauche</span><h2 class="card-title">Chrono Changement d\'Accords (60s)</h2></div>'
+        + '    <span class="badge b-mint">Record : ' + bestPair + ' chg</span>'
+        + '  </div>'
+        + '  <p class="card-desc" style="margin-bottom:10px;">Alterne proprement entre les 2 accords (méthode JustinGuitar : objectif 30 changements propres en 60 secondes) :</p>'
+
+        + '  <div class="grid-2" style="margin-bottom:10px;">'
+        + '    <div><label class="label">Duo d\'accords</label>'
+        + '      <select id="ex-pair-sel" class="select">'
+        +          CHORD_PAIRS.map(function (p, i) {
+                     return '<option value="' + i + '"' + (i === exState.pairIdx ? ' selected' : '') + '>' + esc(p.label) + '</option>';
+                   }).join('')
+        + '      </select>'
+        + '    </div>'
+        + '    <div><label class="label">Guide Tempo : <span id="ex-pair-bpm-lbl">' + exState.pairBpm + '</span> BPM</label>'
+        + '      <input id="ex-pair-bpm" type="range" min="40" max="120" value="' + exState.pairBpm + '" style="margin-top:12px;">'
+        + '    </div>'
+        + '  </div>'
+
+        + '  <div style="background:#0E121B;border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-around;gap:8px;margin-bottom:12px;">'
+        + '    <div id="pair-box-a" style="text-align:center;padding:6px;border-radius:12px;border:2px solid ' + (exState.pairSide === 0 ? 'var(--coral)' : 'transparent') + ';">'
+        +        renderChordSVG(pair.a, true, 0.88)
+        + '      <div style="font-weight:900;font-size:16px;">' + pair.a + '</div>'
+        + '    </div>'
+        + '    <div style="text-align:center;">'
+        + '      <div id="pair-timer-lbl" style="font-size:24px;font-weight:900;color:#FCD34D;">' + exState.pairSecLeft + 's</div>'
+        + '      <div style="display:flex;gap:5px;justify-content:center;margin:8px 0;">'
+        +          [1, 2, 3, 4].map(function (d) { return '<span class="beat-dot" id="p-dot-' + d + '">' + d + '</span>'; }).join('')
+        + '      </div>'
+        + '      <div id="pair-count-lbl" style="font-size:13px;font-weight:800;color:#6EE7B7;">' + exState.pairSwitches + ' changements</div>'
+        + '    </div>'
+        + '    <div id="pair-box-b" style="text-align:center;padding:6px;border-radius:12px;border:2px solid ' + (exState.pairSide === 1 ? 'var(--coral)' : 'transparent') + ';">'
+        +        renderChordSVG(pair.b, true, 0.88)
+        + '      <div style="font-weight:900;font-size:16px;">' + pair.b + '</div>'
+        + '    </div>'
+        + '  </div>'
+
+        + '  <div class="grid-2">'
+        + '    <button type="button" id="btn-pair-start" class="btn btn-primary">▶ Lancer Chrono 60s</button>'
+        + '    <button type="button" id="btn-pair-tap" class="btn btn-mint">+1 Changement réussi</button>'
+        + '  </div>'
+        + '</div>'
+
+        // EXERCICE 2 : ENTRAÎNEUR DE RYTHMIQUE (STRUMMING ↓ ↑)
+        + '<div class="card">'
+        + '  <span class="eyebrow" style="color:#6EE7B7;">Exercice 2 • Main Droite &amp; Groove</span>'
+        + '  <h2 class="card-title">Entraîneur de Rythmique (Aller-Retour)</h2>'
+        + '  <p class="card-desc" style="margin-bottom:10px;">Garde ton poignet souple en balancier continu et gratte uniquement quand une flèche s\'allume :</p>'
+
+        + '  <div class="grid-2" style="margin-bottom:11px;">'
+        + '    <div><label class="label">Motif rythmique</label>'
+        + '      <select id="ex-strum-sel" class="select">'
+        +          STRUM_PATTERNS.map(function (sp, i) {
+                     return '<option value="' + i + '"' + (i === exState.strumIdx ? ' selected' : '') + '>' + esc(sp.name) + '</option>';
+                   }).join('')
+        + '      </select>'
+        + '    </div>'
+        + '    <div><label class="label">Vitesse : <span id="ex-strum-bpm-lbl">' + exState.strumBpm + '</span> BPM</label>'
+        + '      <input id="ex-strum-bpm" type="range" min="50" max="125" value="' + exState.strumBpm + '" style="margin-top:12px;">'
+        + '    </div>'
+        + '  </div>'
+
+        + '  <div style="display:flex;gap:5px;margin-bottom:12px;overflow-x:auto;">'
+        +      pat.steps.map(function (st, idx) {
+                 var cnt = (idx % 2 === 0) ? String(idx / 2 + 1) : '&';
+                 var arrow = st === 'D' ? '↓' : st === 'U' ? '↑' : st === 'PM' ? '↓PM' : '·';
+                 var col = st === 'D' ? '#38BDF8' : st === 'U' ? '#10B981' : st === 'PM' ? '#F59E0B' : '#475569';
+                 return '<div class="strum-step" id="st-step-' + idx + '">'
+                   + '<div style="font-size:10px;color:var(--muted);font-weight:800;">' + cnt + '</div>'
+                   + '<div style="font-size:18px;font-weight:900;color:' + col + ';margin-top:3px;">' + arrow + '</div>'
+                   + '</div>';
+               }).join('')
+        + '  </div>'
+
+        + '  <button type="button" id="btn-strum-toggle" class="btn btn-indigo" style="width:100%;">▶ Démarrer le guide rythmique (' + pat.chord + ')</button>'
+        + '</div>'
+
+        // EXERCICE 3 : DÉLIATEUR "L'ARAIGNÉE" 1-2-3-4
+        + '<div class="card">'
+        + '  <div class="card-header">'
+        + '    <div><span class="eyebrow" style="color:#FCD34D;">Exercice 3 • Échauffement des 4 Doigts</span><h2 class="card-title">Déliateur "L\'Araignée" (1-2-3-4)</h2></div>'
+        + '    <span class="badge b-amber">Séries : ' + state.scores.spiderRuns + '</span>'
+        + '  </div>'
+        + '  <p class="card-desc" style="margin-bottom:10px;">Joue case 1 (Index), case 2 (Majeur), case 3 (Annulaire), case 4 (Auriculaire) corde après corde sans lever les doigts précédents :</p>'
+        + '  <div id="spider-board" style="background:#0E121B;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:11px;">' + spiderSVG + '</div>'
+        + '  <div style="display:flex;align-items:center;gap:10px;">'
+        + '    <button type="button" id="btn-spider-toggle" class="btn btn-primary" style="flex:1;">▶ Lancer l\'Araignée</button>'
+        + '    <div style="width:135px;"><label class="label" style="margin:0;">Tempo : <span id="sp-bpm-lbl">' + exState.spiderBpm + '</span></label><input id="sp-bpm" type="range" min="50" max="140" value="' + exState.spiderBpm + '"></div>'
+        + '  </div>'
+        + '</div>'
+
+        // EXERCICE 4 : QUIZ FLASH RECONNAISSANCE D'ACCORDS
+        + '<div class="card">'
+        + '  <div class="card-header">'
+        + '    <div><span class="eyebrow" style="color:#A5B4FC;">Exercice 4 • Mémoire Visuelle</span><h2 class="card-title">Quiz Flash Accords</h2></div>'
+        + '    <span class="badge b-indigo">Score : ' + exState.quizScore + ' / ' + exState.quizTotal + ' (Record ' + state.scores.quizBest + ')</span>'
+        + '  </div>'
+        + '  <div style="display:flex;align-items:center;justify-content:space-around;gap:14px;flex-wrap:wrap;background:#0E121B;border:1px solid var(--line);border-radius:16px;padding:14px;">'
+        + '    <div>' + renderChordSVG(exState.quizQ.answer, true, 1.1) + '</div>'
+        + '    <div style="flex:1;min-width:190px;">'
+        + '      <div style="font-size:13px;font-weight:800;margin-bottom:9px;">Quel est cet accord ?</div>'
+        + '      <div class="grid-2">'
+        +          exState.quizQ.choices.map(function (c) {
+                     return '<button type="button" class="btn btn-soft btn-sm quiz-ans-btn" data-ans="' + c + '">' + c + '</button>';
+                   }).join('')
+        + '      </div>'
+        +        (exState.quizFeedback ? '<div style="font-size:12.5px;font-weight:800;color:#6EE7B7;margin-top:9px;">' + esc(exState.quizFeedback) + '</div>' : '')
+        + '    </div>'
+        + '  </div>'
+        + '</div>';
+    }
+
+    function bindExercisesEvents() {
+      // Exercice 1 : Chrono Accords
+      var pSel = document.getElementById('ex-pair-sel');
+      var pBpm = document.getElementById('ex-pair-bpm');
+      pSel.onchange = function () {
+        exState.pairIdx = Number(pSel.value) || 0;
+        exState.pairSwitches = 0; exState.pairSecLeft = 60;
+        renderLearnTab();
+      };
+      pBpm.oninput = function () {
+        exState.pairBpm = Number(pBpm.value) || 65;
+        document.getElementById('ex-pair-bpm-lbl').textContent = exState.pairBpm;
+      };
+
+      document.getElementById('btn-pair-tap').onclick = function () {
+        var pair = CHORD_PAIRS[exState.pairIdx];
+        exState.pairSwitches++;
+        exState.pairSide = exState.pairSide === 0 ? 1 : 0;
+        strumChord(exState.pairSide === 0 ? pair.a : pair.b, { forceNormal: true });
+        document.getElementById('pair-count-lbl').textContent = exState.pairSwitches + ' changements';
+        document.getElementById('pair-box-a').style.borderColor = exState.pairSide === 0 ? 'var(--coral)' : 'transparent';
+        document.getElementById('pair-box-b').style.borderColor = exState.pairSide === 1 ? 'var(--coral)' : 'transparent';
+        if (exState.pairSwitches > (state.scores.chordBest[pair.key] || 0)) {
+          state.scores.chordBest[pair.key] = exState.pairSwitches;
+          saveState();
+        }
+      };
+
+      document.getElementById('btn-pair-start').onclick = function () {
+        var btn = document.getElementById('btn-pair-start');
+        var pair = CHORD_PAIRS[exState.pairIdx];
+        if (exState.pairRunning) {
+          clearInterval(exTimers.chord); exTimers.chord = null;
+          exState.pairRunning = false;
+          btn.textContent = '▶ Lancer Chrono 60s';
+          return;
+        }
+        getAudioCtx();
+        exState.pairRunning = true;
+        exState.pairSecLeft = 60;
+        exState.pairSwitches = 0;
+        exState.pairBeat = 0;
+        btn.textContent = '⏹ Stop';
+        var beatMs = Math.round(60000 / exState.pairBpm);
+        var startedAt = Date.now();
+
+        exTimers.chord = setInterval(function () {
+          var elapsed = Math.floor((Date.now() - startedAt) / 1000);
+          var rem = Math.max(0, 60 - elapsed);
+          var tLbl = document.getElementById('pair-timer-lbl');
+          if (tLbl) tLbl.textContent = rem + 's';
+
+          var b = (exState.pairBeat % 4) + 1;
+          for (var d = 1; d <= 4; d++) {
+            var dot = document.getElementById('p-dot-' + d);
+            if (dot) dot.classList.toggle('on', d === b);
+          }
+          if (b === 1) {
+            exState.pairSide = exState.pairSide === 0 ? 1 : 0;
+            strumChord(exState.pairSide === 0 ? pair.a : pair.b, { forceNormal: true });
+            var ba = document.getElementById('pair-box-a'), bb = document.getElementById('pair-box-b');
+            if (ba) ba.style.borderColor = exState.pairSide === 0 ? 'var(--coral)' : 'transparent';
+            if (bb) bb.style.borderColor = exState.pairSide === 1 ? 'var(--coral)' : 'transparent';
+          } else {
+            playClick(false);
+          }
+          exState.pairBeat++;
+
+          if (rem <= 0) {
+            clearInterval(exTimers.chord); exTimers.chord = null;
+            exState.pairRunning = false;
+            showToast('60s écoulées ! Score : ' + exState.pairSwitches + ' changements 🎯');
+            renderLearnTab();
+          }
+        }, beatMs);
+      };
+
+      // Exercice 2 : Strumming
+      var sSel = document.getElementById('ex-strum-sel');
+      var sBpm = document.getElementById('ex-strum-bpm');
+      sSel.onchange = function () { exState.strumIdx = Number(sSel.value) || 0; renderLearnTab(); };
+      sBpm.oninput = function () {
+        exState.strumBpm = Number(sBpm.value) || 76;
+        document.getElementById('ex-strum-bpm-lbl').textContent = exState.strumBpm;
+      };
+      document.getElementById('btn-strum-toggle').onclick = function () {
+        var btn = document.getElementById('btn-strum-toggle');
+        var pat = STRUM_PATTERNS[exState.strumIdx];
+        if (exState.strumRunning) {
+          clearInterval(exTimers.strum); exTimers.strum = null;
+          exState.strumRunning = false;
+          btn.textContent = '▶ Démarrer le guide rythmique (' + pat.chord + ')';
+          return;
+        }
+        getAudioCtx();
+        exState.strumRunning = true;
+        exState.strumStep = 0;
+        btn.textContent = '⏹ Arrêter la rythmique';
+        var eighthMs = Math.round(30000 / exState.strumBpm);
+
+        exTimers.strum = setInterval(function () {
+          var step = exState.strumStep % 8;
+          for (var i = 0; i < 8; i++) {
+            var el = document.getElementById('st-step-' + i);
+            if (el) el.classList.toggle('lit', i === step);
+          }
+          var action = pat.steps[step];
+          if (action === 'D') strumChord(pat.chord, { forceNormal: true, tone: pat.tone, upstroke: false });
+          else if (action === 'U') strumChord(pat.chord, { forceNormal: true, tone: pat.tone, upstroke: true });
+          else if (action === 'PM') strumChord(pat.chord, { forceNormal: true, tone: pat.tone, palmMute: true });
+          else if (step % 2 === 0) playClick(false);
+
+          exState.strumStep++;
+        }, eighthMs);
+      };
+
+      // Exercice 3 : Déliateur L'Araignée
+      var spBpm = document.getElementById('sp-bpm');
+      spBpm.oninput = function () {
+        exState.spiderBpm = Number(spBpm.value) || 80;
+        document.getElementById('sp-bpm-lbl').textContent = exState.spiderBpm;
+      };
+      document.getElementById('btn-spider-toggle').onclick = function () {
+        var btn = document.getElementById('btn-spider-toggle');
+        if (exState.spiderRunning) {
+          clearInterval(exTimers.spider); exTimers.spider = null;
+          exState.spiderRunning = false;
+          btn.textContent = '▶ Lancer l\'Araignée';
+          return;
+        }
+        getAudioCtx();
+        exState.spiderRunning = true;
+        exState.spiderStr = 5;
+        exState.spiderFret = 1;
+        btn.textContent = '⏹ Stop';
+        var ms = Math.round(60000 / exState.spiderBpm);
+
+        exTimers.spider = setInterval(function () {
+          pluckString(exState.spiderStr, exState.spiderFret, 0.45, { force: true, tone: 'clean' });
+          // Redessiner le mini manche
+          var board = document.getElementById('spider-board');
+          if (board) {
+            var svg = '<svg width="100%" viewBox="0 0 320 116">';
+            for (var f = 0; f <= 4; f++) {
+              var fx = 36 + f * 66;
+              svg += '<line x1="' + fx + '" y1="14" x2="' + fx + '" y2="100" stroke="' + (f === 0 ? '#F8FAFC' : 'rgba(255,255,255,0.18)') + '" stroke-width="' + (f === 0 ? '4' : '1.5') + '"/>';
+              if (f > 0) svg += '<text x="' + (fx - 33) + '" y="112" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="800">Case ' + f + '</text>';
+            }
+            for (var s = 0; s < 6; s++) {
+              var sy = 16 + s * 16.5;
+              svg += '<text x="16" y="' + (sy + 3.5) + '" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="800">' + STR_NAMES[s] + '</text>';
+              svg += '<line x1="36" y1="' + sy + '" x2="300" y2="' + sy + '" stroke="rgba(203,213,225,0.45)" stroke-width="' + (1 + s * 0.3) + '"/>';
+              if (s === exState.spiderStr) {
+                var cx = 36 + (exState.spiderFret - 0.5) * 66;
+                var col = fingerColor(exState.spiderFret);
+                svg += '<circle cx="' + cx + '" cy="' + sy + '" r="8.5" fill="' + col + '"/>';
+                svg += '<text x="' + cx + '" y="' + (sy + 3.5) + '" text-anchor="middle" fill="#0B0E14" font-size="10" font-weight="900">' + exState.spiderFret + '</text>';
+              }
+            }
+            svg += '</svg>';
+            board.innerHTML = svg;
+          }
+
+          exState.spiderFret++;
+          if (exState.spiderFret > 4) {
+            exState.spiderFret = 1;
+            exState.spiderStr--;
+            if (exState.spiderStr < 0) {
+              exState.spiderStr = 5;
+              state.scores.spiderRuns++;
+              saveState();
+              showToast('Série complète des 6 cordes validée ! 🕷️🔥');
+            }
+          }
+        }, ms);
+      };
+
+      // Exercice 4 : Quiz
+      document.querySelectorAll('.quiz-ans-btn').forEach(function (b) {
+        b.onclick = function () {
+          var picked = b.getAttribute('data-ans');
+          exState.quizTotal++;
+          if (picked === exState.quizQ.answer) {
+            exState.quizScore++;
+            if (exState.quizScore > state.scores.quizBest) {
+              state.scores.quizBest = exState.quizScore;
+              saveState();
+            }
+            strumChord(picked, { forceNormal: true });
+            exState.quizFeedback = '✅ Exact ! C\'était bien ' + picked + '.';
+          } else {
+            exState.quizFeedback = '❌ C\'était ' + exState.quizQ.answer + ' (écoute sa sonorité).';
+            strumChord(exState.quizQ.answer, { forceNormal: true });
+          }
+          exState.quizQ = generateQuizQuestion();
+          renderLearnTab();
+        };
+      });
+    }
+
+    // =====================================================================
+    // 8. ONGLET 4 : AJOUTER + (RECHERCHE WEB, COPIER-COLLER & LECTEUR .GP/.XML/.JSON)
+    // =====================================================================
+    var CHORD_TOK_RE = /^[A-G][#b]?(?:m|min|maj|dim|aug|sus|add)?[0-9]*(?:(?:sus|add)[0-9]+)?(?:\/[A-G][#b]?)?$/;
+    var addDraft = { title: '', artist: '', bpm: 96, tone: 'clean', raw: '' };
+
+    function isChordLine(ln) {
+      var tr = ln.trim();
+      if (!tr || /^[eBGDAE1-6]\s*[|:]/.test(tr)) return false;
+      var tks = tr.split(/\s+/).filter(Boolean);
+      if (!tks.length) return false;
+      var ok = 0;
+      tks.forEach(function (t) { if (CHORD_TOK_RE.test(t.replace(/^[|(]+|[|),]+$/g, ''))) ok++; });
+      return (ok / tks.length) >= 0.68;
+    }
+
+    function isAsciiTabLine(ln) {
+      return /^\s*([eBGDAE1-6])\s*[|:][-0-9hHpPsS\/\\~xX| ]{5,}/.test(ln);
+    }
+
+    function parsePastedTextToSong(draft) {
+      var bpm = Math.max(45, Math.min(200, Number(draft.bpm) || 96));
+      var tone = draft.tone === 'overdrive' ? 'overdrive' : 'clean';
+      var lineDur = (60 / bpm) * 8;
+      var rawLines = String(draft.raw || '').split(/\r?\n/);
+
+      var curT = 0, curSec = 'Couplet';
+      var sections = [{ t: 0, name: 'Couplet' }], lines = [], chords = [], notes = [];
+      var i = 0;
+
+      while (i < rawLines.length) {
+        var ln = rawLines[i], tr = ln.trim();
+        if (!tr) { i++; continue; }
+
+        var sm = tr.match(/^\[([A-Za-zÀ-ÿ0-9 \-]{4,})\]$/);
+        if (sm && !CHORD_TOK_RE.test(sm[1])) {
+          curSec = sm[1].trim();
+          sections.push({ t: Number(curT.toFixed(2)), name: curSec });
+          i++; continue;
+        }
+
+        // Tablature ASCII 6 cordes
+        if (isAsciiTabLine(ln)) {
+          var blk = [];
+          while (i < rawLines.length && (isAsciiTabLine(rawLines[i]) || !rawLines[i].trim())) {
+            if (isAsciiTabLine(rawLines[i])) blk.push(rawLines[i]);
+            i++; if (blk.length >= 6) break;
+          }
+          var mapS = { 'e':0, '1':0, 'B':1, '2':1, 'G':2, '3':2, 'D':3, '4':3, 'A':4, '5':4, 'E':5, '6':5 };
+          var colStep = (60 / bpm) * 0.25, maxL = 0, rows = [];
+          blk.forEach(function (r, idx) {
+            var m = r.match(/^\s*([eBGDAE1-6])\s*[|:](.*)$/);
+            if (m) {
+              if (m[2].length > maxL) maxL = m[2].length;
+              rows.push({ s: mapS[m[1]] !== undefined ? mapS[m[1]] : idx, body: m[2] });
+            }
+          });
+          var dt = 0, skip = {};
+          for (var c = 0; c < maxL; c++) {
+            var hit = false;
+            rows.forEach(function (r) {
+              if (skip[r.s]) { skip[r.s] = false; return; }
+              var ch = r.body[c];
+              if (ch >= '0' && ch <= '9') {
+                var nx = r.body[c + 1], fv = Number(ch);
+                if (nx >= '0' && nx <= '9' && Number(ch + nx) <= 24) { fv = Number(ch + nx); skip[r.s] = true; }
+                notes.push({ t: Number((curT + dt).toFixed(3)), d: Number((colStep * 1.8).toFixed(3)), s: r.s, f: fv });
+                hit = true;
+              }
+            });
+            dt += hit ? (colStep * 1.4) : (colStep * 0.4);
+          }
+          var dBlk = Math.max(2, dt);
+          lines.push({ t: curT, end: curT + dBlk, section: curSec, tokens: [{ text: '🎸 Riff Tablature', chord: null, t: curT, end: curT + dBlk }] });
+          curT += dBlk;
+          continue;
+        }
+
+        // Ligne d'accords au-dessus d'une ligne de paroles
+        if (isChordLine(ln)) {
+          var nxt = (i + 1 < rawLines.length && !isChordLine(rawLines[i + 1]) && !isAsciiTabLine(rawLines[i + 1])) ? rawLines[i + 1] : '';
+          var cps = [], re = /\S+/g, m;
+          while ((m = re.exec(ln)) !== null) {
+            var cc = m[0].replace(/^[|(]+|[|),]+$/g, '');
+            if (CHORD_TOK_RE.test(cc)) cps.push({ col: m.index, chord: cc });
+          }
+          var words = [], wre = /\S+/g, wm;
+          while ((wm = wre.exec(nxt)) !== null) words.push({ col: wm.index, endCol: wm.index + wm[0].length, text: wm[0], chord: null });
+
+          if (!words.length) {
+            words = cps.map(function (cp) { return { col: cp.col, endCol: cp.col + 2, text: '♪', chord: cp.chord }; });
+          } else {
+            cps.forEach(function (cp) {
+              var best = 0, bestD = 9999;
+              words.forEach(function (w, wi) {
+                var d = (cp.col >= w.col && cp.col <= w.endCol + 1) ? 0 : Math.abs(cp.col - w.col);
+                if (d < bestD) { bestD = d; best = wi; }
+              });
+              if (!words[best].chord) words[best].chord = cp.chord;
+              else if (words[best + 1] && !words[best + 1].chord) words[best + 1].chord = cp.chord;
+            });
+          }
+
+          var step = lineDur / Math.max(1, words.length);
+          var built = words.map(function (w, wi) {
+            var a = Number((curT + wi * step).toFixed(2)), b = Number((curT + (wi + 1) * step).toFixed(2));
+            if (w.chord) chords.push({ t: a, c: w.chord });
+            return { text: w.text, chord: w.chord, t: a, end: b };
+          });
+          lines.push({ t: Number(curT.toFixed(2)), end: Number((curT + lineDur).toFixed(2)), section: curSec, tokens: built });
+          curT += lineDur;
+          i += nxt ? 2 : 1;
+          continue;
+        }
+
+        // Paroles simples ou ChordPro [Am]Mot
+        var toks = [], cre = /\[([^\]]+)\]([^\s\[]*)|([^\s\[]+)/g, cm;
+        while ((cm = cre.exec(tr)) !== null) {
+          if (cm[1]) toks.push({ chord: cm[1], text: cm[2] || '♪' });
+          else if (cm[3]) toks.push({ chord: null, text: cm[3] });
+        }
+        if (toks.length) {
+          var stp = lineDur / toks.length;
+          var bt = toks.map(function (tk, ti) {
+            var a = Number((curT + ti * stp).toFixed(2)), b = Number((curT + (ti + 1) * stp).toFixed(2));
+            if (tk.chord) chords.push({ t: a, c: tk.chord });
+            return { text: tk.text, chord: tk.chord, t: a, end: b };
+          });
+          lines.push({ t: Number(curT.toFixed(2)), end: Number((curT + lineDur).toFixed(2)), section: curSec, tokens: bt });
+          curT += lineDur;
+        }
+        i++;
+      }
+
+      var totalDur = Math.max(8, Number(curT.toFixed(2)));
+      if (!chords.length) chords.push({ t: 0, c: 'Em' });
+
+      chords.forEach(function (ce, idx) {
+        var nx = chords[idx + 1] ? chords[idx + 1].t : totalDur;
+        var hasTab = notes.some(function (n) { return n.t >= ce.t - 0.1 && n.t < nx; });
+        if (!hasTab) {
+          notes = notes.concat(buildChordTabNotes(ce.c, ce.t, Math.max(0.8, nx - ce.t), bpm, tone === 'overdrive' ? 'power' : 'strum'));
+        }
+      });
+      notes.sort(function (a, b) { return a.t - b.t; });
+
+      return {
+        id: 'usr_' + Date.now(),
+        builtin: false,
+        level: 'Importé',
+        title: (draft.title || 'Nouveau Morceau').trim(),
+        artist: (draft.artist || 'Guitare Électrique').trim(),
+        bpm: bpm,
+        tone: tone,
+        duration: totalDur,
+        tip: 'Utilise le bouton "⏱ Tap-Sync" dans l\'onglet Jouer pour caler chaque phrase au rythme exact de la chanson originale !',
+        sections: sections,
+        chords: chords,
+        lines: lines,
+        notes: notes
+      };
+    }
+
+    // Lecteur léger de fichiers .gp3/.gp4/.gp5, .gp (GP7/8 ZIP), .xml/.musicxml, .txt et .json
+    async function handleUniversalFileImport(file) {
+      var name = file.name || 'morceau';
+      var low = name.toLowerCase();
+
+      if (low.endsWith('.json')) {
+        var txtJ = await file.text();
+        var obj = JSON.parse(txtJ);
+        var incoming = obj.singleSong ? [obj.singleSong] : (Array.isArray(obj.songs) ? obj.songs : (Array.isArray(obj) ? obj : []));
+        if (!incoming.length) throw new Error('Aucun morceau trouvé dans ce fichier JSON.');
+        incoming.forEach(function (s) {
+          if (s && s.title && Array.isArray(s.notes)) {
+            s.builtin = false;
+            state.customSongs.unshift(s);
+          }
+        });
+        state.activeSongId = state.customSongs[0].id;
+        saveState();
+        state.tab = 'play';
+        renderApp();
+        showToast(incoming.length + ' morceau(x) importé(s) ! 🎸');
+        return;
+      }
+
+      if (low.endsWith('.txt') || low.endsWith('.tab') || low.endsWith('.cho')) {
+        var txt = await file.text();
+        addDraft.title = name.replace(/\.[^.]+$/, '');
+        addDraft.raw = txt;
+        var built = parsePastedTextToSong(addDraft);
+        state.customSongs.unshift(built);
+        state.activeSongId = built.id;
+        saveState();
+        state.tab = 'play';
+        renderApp();
+        showToast('Tablature texte importée !');
+        return;
+      }
+
+      var ab = await file.arrayBuffer();
+      var u8 = new Uint8Array(ab);
+
+      // Cas 1 : Archive ZIP Guitar Pro 7/8 (.gp) ou XML (.xml / .musicxml)
+      if ((u8[0] === 0x50 && u8[1] === 0x4B) || low.endsWith('.xml') || low.endsWith('.musicxml')) {
+        var xmlStr = '';
+        if (u8[0] === 0x50 && u8[1] === 0x4B) {
+          var dv = new DataView(ab), off = 0;
+          while (off + 30 < u8.length && dv.getUint32(off, true) === 0x04034B50) {
+            var meth = dv.getUint16(off + 8, true);
+            var cSize = dv.getUint32(off + 18, true);
+            var nLen = dv.getUint16(off + 26, true);
+            var eLen = dv.getUint16(off + 28, true);
+            var eName = new TextDecoder('utf-8').decode(u8.subarray(off + 30, off + 30 + nLen));
+            var start = off + 30 + nLen + eLen;
+            var slice = u8.subarray(start, start + cSize);
+            if (/score\.gpif$|\.xml$|\.musicxml$/i.test(eName)) {
+              if (meth === 0) xmlStr = new TextDecoder('utf-8').decode(slice);
+              else if (meth === 8 && typeof DecompressionStream === 'function') {
+                var ds = new DecompressionStream('deflate-raw');
+                var w = ds.writable.getWriter(); w.write(slice); w.close();
+                xmlStr = new TextDecoder('utf-8').decode(await new Response(ds.readable).arrayBuffer());
+              }
+              break;
+            }
+            if (!cSize) break;
+            off = start + cSize;
+          }
+        } else {
+          xmlStr = new TextDecoder('utf-8').decode(u8);
+        }
+
+        if (!xmlStr) throw new Error('Fichier compressé non lisible : privilégie .gp5, .xml ou le copier-coller.');
+        var songXml = parseXmlScoreToSong(xmlStr, name);
+        state.customSongs.unshift(songXml);
+        state.activeSongId = songXml.id;
+        saveState();
+        state.tab = 'play';
+        renderApp();
+        showToast('Partition "' + songXml.title + '" chargée ! 🎼');
+        return;
+      }
+
+      // Cas 2 : Binaire Guitar Pro 3 / 4 / 5 (.gp3, .gp4, .gp5)
+      var gpSong = parseBinaryGP345Light(ab, name);
+      state.customSongs.unshift(gpSong);
+      state.activeSongId = gpSong.id;
+      saveState();
+      state.tab = 'play';
+      renderApp();
+      showToast('Guitar Pro "' + gpSong.title + '" importé ! 🎸');
+    }
+
+    function parseXmlScoreToSong(xmlStr, filename) {
+      var doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+      var txt = function (p, s) { var e = (p || doc).querySelector(s); return e ? e.textContent.trim() : ''; };
+      var isGPIF = doc.querySelector('GPIF') !== null;
+      var title = txt(doc, isGPIF ? 'Score > Title' : 'work > work-title') || filename.replace(/\.[^.]+$/, '');
+      var artist = txt(doc, isGPIF ? 'Score > Artist' : 'identification > creator') || 'Partition Importée';
+      var bpm = 115;
+      var notes = [];
+
+      if (isGPIF) {
+        var nMap = {};
+        doc.querySelectorAll('Notes > Note').forEach(function (nEl) {
+          var sN = null, fN = null;
+          nEl.querySelectorAll('Property').forEach(function (pr) {
+            if (pr.getAttribute('name') === 'String') sN = parseInt(txt(pr, 'String'), 10);
+            if (pr.getAttribute('name') === 'Fret') fN = parseInt(txt(pr, 'Fret'), 10);
+          });
+          if (sN !== null && fN !== null) nMap[nEl.getAttribute('id')] = { s: Math.max(0, Math.min(5, 5 - sN)), f: Math.max(0, fN) };
+        });
+        var tCur = 0, step = 60 / bpm * 0.5;
+        doc.querySelectorAll('Beats > Beat').slice(0, 800).forEach(function (bEl) {
+          txt(bEl, 'Notes').split(/\s+/).forEach(function (id) {
+            if (nMap[id]) notes.push({ t: Number(tCur.toFixed(3)), d: Number(step.toFixed(3)), s: nMap[id].s, f: nMap[id].f });
+          });
+          tCur += step;
+        });
+      } else {
+        var tM = 0, secQ = 60 / bpm, div = 4;
+        var firstPart = doc.querySelector('part');
+        if (firstPart) {
+          firstPart.querySelectorAll('measure').forEach(function (mEl) {
+            var dEl = mEl.querySelector('divisions');
+            if (dEl) div = Math.max(1, parseInt(dEl.textContent, 10) || 4);
+            mEl.querySelectorAll('note').forEach(function (nEl) {
+              var dur = (parseInt(txt(nEl, 'duration') || String(div), 10) / div) * secQ;
+              var isCh = nEl.querySelector('chord') !== null;
+              if (!nEl.querySelector('rest')) {
+                var sEl = nEl.querySelector('string'), fEl = nEl.querySelector('fret');
+                var sTop = sEl ? Math.max(0, Math.min(5, parseInt(sEl.textContent, 10) - 1)) : 3;
+                var fv = fEl ? Math.max(0, parseInt(fEl.textContent, 10)) : 0;
+                notes.push({ t: Number(tM.toFixed(3)), d: Number(dur.toFixed(3)), s: sTop, f: fv });
+              }
+              if (!isCh) tM += dur;
+            });
+          });
+        }
+      }
+
+      if (!notes.length) notes = buildChordTabNotes('E5', 0, 12, bpm, 'power');
+      var durTot = Math.max(10, notes[notes.length - 1].t + 2);
+      return {
+        id: 'xml_' + Date.now(), builtin: false, level: 'Guitar Pro / XML',
+        title: title, artist: artist, bpm: bpm, tone: 'overdrive', duration: durTot,
+        tip: 'Utilise le bouton "Simplifier" en haut de la tablature si un passage contient beaucoup de notes simultanées.',
+        sections: [{ t: 0, name: 'Partition' }],
+        chords: [{ t: 0, c: 'E5' }],
+        lines: [{ t: 0, end: durTot, section: 'Partition', tokens: [{ text: '🎼 Lecture de la piste (' + notes.length + ' notes)', chord: 'E5', t: 0, end: durTot }] }],
+        notes: notes
+      };
+    }
+
+    function parseBinaryGP345Light(ab, filename) {
+      var u8 = new Uint8Array(ab), dv = new DataView(ab), pos = 0;
+      var rU8 = function () { return pos < u8.length ? u8[pos++] : 0; };
+      var rI32 = function () { if (pos + 4 > u8.length) return 0; var v = dv.getInt32(pos, true); pos += 4; return v; };
+      var rByteFixed = function (sz) {
+        var l = rU8(), s = new TextDecoder('windows-1252').decode(u8.subarray(pos, pos + Math.min(l, sz)));
+        pos += sz; return s.trim();
+      };
+      var rIntByteStr = function () {
+        var tot = rI32();
+        if (tot <= 0 || tot > 200000 || pos + tot > u8.length) return '';
+        var l = rU8(), s = new TextDecoder('windows-1252').decode(u8.subarray(pos, pos + Math.min(l, tot - 1)));
+        pos += (tot - 1); return s.trim();
+      };
+
+      var hdr = rByteFixed(30);
+      if (hdr.indexOf('FICHIER GUITAR PRO') === -1) throw new Error('Format Guitar Pro non reconnu.');
+      var v5 = hdr.indexOf('v5.') !== -1, v51 = v5 && hdr.indexOf('v5.00') === -1, v4 = hdr.indexOf('v4.') !== -1;
+
+      var title = rIntByteStr() || filename.replace(/\.[^.]+$/, '');
+      rIntByteStr();
+      var artist = rIntByteStr() || 'Guitar Pro';
+      for (var k = 0; k < (v5 ? 6 : 5); k++) rIntByteStr();
+      var nCnt = rI32();
+      for (var n = 0; n < Math.min(100, Math.max(0, nCnt)); n++) rIntByteStr();
+      if (!v5 && !v4) rU8();
+      if (v4 || v5) {
+        rI32();
+        for (var lc = 0; lc < 5; lc++) { rI32(); var ln = rI32(); if (ln > 0 && pos + ln <= u8.length) pos += ln; }
+      }
+      if (v51) pos += 19;
+      if (v5) { pos += 28; for (var p = 0; p < 10; p++) rIntByteStr(); }
+      var bpm = rI32(); if (bpm < 35 || bpm > 260) bpm = 120;
+      if (v51) rU8();
+      rI32(); if (v4 || v5) rU8();
+      pos += 64 * 12;
+      if (v5) pos += 42;
+      var mCount = rI32(), tCount = rI32();
+
+      // Sauter proprement les en-têtes de mesures & pistes pour lire la 1re piste guitare
+      for (var m = 0; m < Math.min(1500, mCount); m++) {
+        if (v5 && m > 0) rU8();
+        var fl = rU8();
+        if (fl & 1) rU8();
+        if (fl & 2) rU8();
+        if (fl & 8) rU8();
+        if (!v5) {
+          if (fl & 16) rU8();
+          if (fl & 32) { rIntByteStr(); pos += 4; }
+          if (fl & 64) pos += 2;
+        } else {
+          if (fl & 32) { rIntByteStr(); pos += 4; }
+          if (fl & 64) pos += 2;
+          if (fl & 16) rU8();
+          if (fl & 3) pos += 4;
+          if (!(fl & 16)) rU8();
+          rU8();
+        }
+      }
+      for (var t = 0; t < Math.min(32, tCount); t++) {
+        if (v5 && (t === 0 || !v51)) rU8();
+        rU8(); rByteFixed(40); pos += 32 + 24;
+        if (v5) { pos += (v51 ? 49 : 44); if (v51) { rIntByteStr(); rIntByteStr(); } }
+      }
+      if (v5) pos += (v51 ? 1 : 2);
+
+      // Extraction des notes de la piste 1
+      var notes = [], curT = 0, secQ = 60 / bpm;
+      for (var mi = 0; mi < Math.min(200, mCount) && pos < u8.length - 8; mi++) {
+        for (var ti = 0; ti < tCount && pos < u8.length - 4; ti++) {
+          var voices = v5 ? 2 : 1;
+          for (var vi = 0; vi < voices && pos < u8.length - 4; vi++) {
+            var bCnt = rI32();
+            if (bCnt < 0 || bCnt > 128) { mi = mCount; break; }
+            var bT = curT;
+            for (var bi = 0; bi < bCnt && pos < u8.length - 2; bi++) {
+              var bf = rU8();
+              var rest = false;
+              if (bf & 64) { var st = rU8(); rest = (st === 0 || st === 2); }
+              var dCode = dv.getInt8(pos++);
+              var q = Math.pow(2, -dCode) * ((bf & 1) ? 1.5 : 1);
+              if (bf & 32) { var tp = rI32(); if (tp === 3) q *= 2 / 3; }
+              var dSec = Math.max(0.06, q * secQ);
+              if (bf & 2) {
+                var chH = rU8();
+                if (!(chH & 1)) { rIntByteStr(); if (rI32() !== 0) pos += 24; }
+                else pos += (v4 || v5) ? 85 : 119;
+              }
+              if (bf & 4) rIntByteStr();
+              if (bf & 8) {
+                var ef1 = rU8(), ef2 = (v4 || v5) ? rU8() : 0;
+                if (ef1 & 32) rU8();
+                if (!v4 && !v5 && (ef1 & 16)) pos += 4;
+                if (ef2 & 4) { rU8(); rI32(); var pts = rI32(); pos += Math.max(0, Math.min(100, pts)) * 9; }
+                if (ef1 & 64) pos += 2;
+              }
+              if (bf & 16) {
+                pos++; if (v5) pos += 16;
+                var v = dv.getInt8(pos++), pa = dv.getInt8(pos++), co = dv.getInt8(pos++), rv = dv.getInt8(pos++), ph = dv.getInt8(pos++), tr = dv.getInt8(pos++);
+                if (v5) rIntByteStr();
+                var nTp = rI32();
+                if (v >= 0) pos++; if (pa >= 0) pos++; if (co >= 0) pos++; if (rv >= 0) pos++; if (ph >= 0) pos++; if (tr >= 0) pos++;
+                if (nTp >= 0) { pos++; if (v51) pos++; }
+                if (v4 || v5) pos++; if (v5) pos++;
+                if (v51) { rIntByteStr(); rIntByteStr(); }
+              }
+              var sBits = rU8();
+              for (var bit = 6; bit >= 0; bit--) {
+                if (sBits & (1 << bit)) {
+                  var nf = rU8(), nt = 1;
+                  if (nf & 32) nt = rU8();
+                  if (!v5 && (nf & 1)) pos += 2;
+                  if (nf & 16) pos++;
+                  var fv = (nf & 32) ? dv.getInt8(pos++) : 0;
+                  if (nf & 128) pos += 2;
+                  if (v5) { if (nf & 1) pos += 8; pos++; }
+                  if (nf & 8) {
+                    var ne1 = rU8(), ne2 = (v4 || v5) ? rU8() : 0;
+                    if (ne1 & 1) { rU8(); rI32(); var bp = rI32(); pos += Math.max(0, Math.min(100, bp)) * 9; }
+                    if (ne1 & 16) pos += (v5 ? 5 : 4);
+                    if (ne2 & 4) pos++; if (ne2 & 8) pos++;
+                    if (ne2 & 16) { var ht = rU8(); if (v5) { if (ht === 2) pos += 3; else if (ht === 3) pos++; } }
+                    if (ne2 & 32) pos += 2;
+                  }
+                  if (ti === 0 && vi === 0 && !rest && nt !== 2 && fv >= 0) {
+                    notes.push({ t: Number(bT.toFixed(3)), d: Number(dSec.toFixed(3)), s: Math.max(0, Math.min(5, 6 - bit)), f: Math.min(24, fv) });
+                  }
+                }
+              }
+              if (v5) { var b2 = dv.getInt16(pos, true); pos += 2; if (b2 & 0x0800) pos++; }
+              if (vi === 0) bT += dSec;
+            }
+          }
+          if (v5) pos++;
+        }
+        curT += secQ * 4;
+      }
+
+      if (!notes.length) notes = buildChordTabNotes('E5', 0, 12, bpm, 'power');
+      var dur = Math.max(10, notes[notes.length - 1].t + 2);
+      return {
+        id: 'gp_' + Date.now(), builtin: false, level: 'Guitar Pro',
+        title: title, artist: artist, bpm: bpm, tone: 'overdrive', duration: dur,
+        tip: 'Piste Guitar Pro importée (' + notes.length + ' notes). Ralentis à 50% ou 75% pour l\'apprivoiser mesure par mesure !',
+        sections: [{ t: 0, name: 'Guitar Pro' }],
+        chords: [{ t: 0, c: 'E5' }],
+        lines: [{ t: 0, end: dur, section: 'Guitar Pro', tokens: [{ text: '🎸 ' + title + ' (' + notes.length + ' notes)', chord: 'E5', t: 0, end: dur }] }],
+        notes: notes
+      };
+    }
+
+    function renderAddTab() {
+      var html = ''
+        + '<div class="card">'
+        + '  <span class="eyebrow">1. Chercher n\'importe quel morceau sur le Web</span>'
+        + '  <h2 class="card-title">Raccourcis Recherche Safari</h2>'
+        + '  <p class="card-desc" style="margin-bottom:11px;">Tape le titre et l\'artiste, ouvre la partition gratuite dans Safari, puis copie-colle le texte ci-dessous (ou télécharge le fichier Guitar Pro) :</p>'
+        + '  <div class="grid-2" style="margin-bottom:10px;">'
+        + '    <div><label class="label">Titre de la chanson</label><input id="add-title" class="input" type="text" placeholder="Ex : Knockin on Heavens Door" value="' + esc(addDraft.title) + '"></div>'
+        + '    <div><label class="label">Artiste / Groupe</label><input id="add-artist" class="input" type="text" placeholder="Ex : Guns N Roses" value="' + esc(addDraft.artist) + '"></div>'
+        + '  </div>'
+        + '  <div class="grid-3">'
+        + '    <button type="button" class="btn btn-soft btn-sm web-search-btn" data-site="ug">🔍 Ultimate Guitar</button>'
+        + '    <button type="button" class="btn btn-soft btn-sm web-search-btn" data-site="bac">🔍 Boîte à Chansons</button>'
+        + '    <button type="button" class="btn btn-soft btn-sm web-search-btn" data-site="gp">🔍 Fichier .GP5</button>'
+        + '  </div>'
+        + '</div>'
+
+        + '<div class="card">'
+        + '  <div class="card-header">'
+        + '    <div><span class="eyebrow" style="color:#6EE7B7;">2. Copier-Coller Intelligent</span><h2 class="card-title">Coller Accords + Paroles ou Tablature</h2></div>'
+        + '    <button type="button" id="btn-demo-paste" class="badge b-indigo">Exemple pré-rempli</button>'
+        + '  </div>'
+        + '  <div class="grid-2" style="margin-bottom:10px;">'
+        + '    <div><label class="label">Tempo (BPM)</label><input id="add-bpm" class="input" type="number" min="45" max="200" value="' + addDraft.bpm + '"></div>'
+        + '    <div><label class="label">Son de guitare</label>'
+        + '      <select id="add-tone" class="select">'
+        + '        <option value="clean"' + (addDraft.tone === 'clean' ? ' selected' : '') + '>✨ Clean (Clair)</option>'
+        + '        <option value="overdrive"' + (addDraft.tone === 'overdrive' ? ' selected' : '') + '>⚡ Overdrive (Rock)</option>'
+        + '      </select>'
+        + '    </div>'
+        + '  </div>'
+        + '  <label class="label">Colle ici le texte trouvé sur internet (accords au-dessus des mots ou tab e|--0--3--|) :</label>'
+        + '  <textarea id="add-raw" class="textarea" rows="7" placeholder="G                  D\nMama take this badge off of me\nAm                 C\nI can\'t use it anymore">' + esc(addDraft.raw) + '</textarea>'
+        + '  <button type="button" id="btn-create-pasted" class="btn btn-primary" style="width:100%;margin-top:11px;">⚡ Générer la tablature &amp; synchroniser</button>'
+        + '</div>'
+
+        + '<div class="card">'
+        + '  <span class="eyebrow" style="color:#FCD34D;">3. Fichiers Guitar Pro &amp; Sauvegarde</span>'
+        + '  <h2 class="card-title">Ouvrir un fichier (.gp5, .gp, .xml, .txt, .json)</h2>'
+        + '  <p class="card-desc" style="margin-bottom:12px;">Importe directement un fichier Guitar Pro / MusicXML ou partage tes morceaux par AirDrop / WhatsApp en <code>.json</code> :</p>'
+        + '  <div style="display:flex;flex-direction:column;gap:8px;">'
+        + '    <button type="button" id="btn-pick-file" class="btn btn-indigo">📂 Choisir un fichier sur l\'iPhone</button>'
+        + '    <div class="grid-2">'
+        + '      <button type="button" id="btn-export-json" class="btn btn-soft btn-sm">📤 Exporter mes morceaux (.json)</button>'
+        + '      <button type="button" id="btn-import-json" class="btn btn-soft btn-sm">📥 Importer (.json)</button>'
+        + '    </div>'
+        + '  </div>'
+        + '</div>';
+
+      document.getElementById('app-main').innerHTML = html;
+
+      var sync = function () {
+        addDraft.title = document.getElementById('add-title').value;
+        addDraft.artist = document.getElementById('add-artist').value;
+        addDraft.bpm = Number(document.getElementById('add-bpm').value) || 96;
+        addDraft.tone = document.getElementById('add-tone').value;
+        addDraft.raw = document.getElementById('add-raw').value;
+      };
+      ['add-title', 'add-artist', 'add-bpm', 'add-tone', 'add-raw'].forEach(function (id) {
+        document.getElementById(id).oninput = sync;
+      });
+
+      document.querySelectorAll('.web-search-btn').forEach(function (b) {
+        b.onclick = function () {
+          sync();
+          var q = (addDraft.title + ' ' + addDraft.artist).trim() || 'Knockin on Heavens Door';
+          var site = b.getAttribute('data-site');
+          var url = 'https://www.google.com/search?q=' + encodeURIComponent(q + ' chords ultimate guitar');
+          if (site === 'bac') url = 'https://www.google.com/search?q=' + encodeURIComponent(q + ' site:boiteachansons.net');
+          if (site === 'gp') url = 'https://www.google.com/search?q=' + encodeURIComponent(q + ' guitar pro .gp5 download');
+          window.open(url, '_blank', 'noopener');
+        };
+      });
+
+      document.getElementById('btn-demo-paste').onclick = function () {
+        addDraft.title = 'Knockin\' Groove';
+        addDraft.artist = 'Classic Folk Rock';
+        addDraft.bpm = 72;
+        addDraft.tone = 'clean';
+        addDraft.raw = '[Couplet]\nG                  D\nMama take this badge off of me\nAm7                G\nI can\'t use it anymore\n[Refrain]\nG                  D\nKnock knock knockin\' on heaven\'s door\nC                  G\nHey hey hey yeah';
+        renderAddTab();
+      };
+
+      document.getElementById('btn-create-pasted').onclick = function () {
+        sync();
+        if (!addDraft.raw.trim()) { showToast('Colle d\'abord des paroles avec accords ou une tablature !'); return; }
+        var song = parsePastedTextToSong(addDraft);
+        state.customSongs.unshift(song);
+        state.activeSongId = song.id;
+        state.toneMode = song.tone;
+        saveState();
+        player.time = 0;
+        state.tab = 'play';
+        renderApp();
+        showToast('Morceau ajouté et prêt à jouer ! 🎸');
+      };
+
+      document.getElementById('btn-pick-file').onclick = function () {
+        var inp = document.getElementById('file-importer');
+        inp.value = ''; inp.click();
+      };
+      document.getElementById('btn-import-json').onclick = function () {
+        var inp = document.getElementById('json-importer');
+        inp.value = ''; inp.click();
+      };
+      document.getElementById('btn-export-json').onclick = async function () {
+        var payload = JSON.stringify({ app: 'RiffFlow', version: '2.0', songs: state.customSongs }, null, 2);
+        var fname = 'riffflow-morceaux.json';
+        try {
+          if (typeof File === 'function' && navigator.canShare && navigator.share) {
+            var f = new File([payload], fname, { type: 'application/json' });
+            if (navigator.canShare({ files: [f] })) {
+              await navigator.share({ files: [f], title: 'Morceaux RiffFlow' });
+              return;
+            }
+          }
+        } catch (_) {}
+        var blob = new Blob([payload], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = fname; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast('Sauvegarde .json téléchargée');
+      };
+    }
+
+    // =====================================================================
+    // 9. ONGLET 5 : OUTILS (ACCORDEUR 6 CORDES + GUIDE RÉGLAGES AMPLI SVG)
+    // =====================================================================
+    var tuner = { activeStr: 5, repeatId: null, micStream: null, micRaf: null };
+
+    var AMP_PRESETS = {
+      clean:  { name: '✨ Clean Cristallin', desc: 'Idéal pour Wonder Strum, la pop et les arpèges clairs.', knobs: { Gain: 2.5, Bass: 5.5, Mid: 6.0, Treble: 7.0, Reverb: 4.5 } },
+      crunch: { name: '🔥 Crunch Blues / Garage', desc: 'Léger grain chaud qui sature quand tu attaques fort (Seven Nation).', knobs: { Gain: 5.5, Bass: 6.0, Mid: 7.0, Treble: 6.5, Reverb: 3.0 } },
+      rock:   { name: '⚡ Rock Saturé', desc: 'Puissant et précis pour les Power Chords (Smoke 0-3-5, Zombie, Highway).', knobs: { Gain: 7.8, Bass: 7.0, Mid: 5.5, Treble: 7.2, Reverb: 2.5 } },
+      lead:   { name: '🚀 Solo Lead Chantant', desc: 'Beaucoup de sustain et de médiums pour faire chanter les mélodies.', knobs: { Gain: 8.8, Bass: 6.0, Mid: 8.0, Treble: 7.5, Reverb: 5.0 } }
+    };
+
+    function stopTuner() {
+      if (tuner.repeatId) { clearInterval(tuner.repeatId); tuner.repeatId = null; }
+      if (tuner.micRaf) { cancelAnimationFrame(tuner.micRaf); tuner.micRaf = null; }
+      if (tuner.micStream) {
+        tuner.micStream.getTracks().forEach(function (t) { t.stop(); });
+        tuner.micStream = null;
+      }
+    }
+
+    function autoCorrelatePitch(buf, sampleRate) {
+      var SIZE = buf.length, rms = 0;
+      for (var i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / SIZE);
+      if (rms < 0.012) return -1;
+
+      var r1 = 0, r2 = SIZE - 1, thres = 0.2;
+      for (var a = 0; a < SIZE / 2; a++) { if (Math.abs(buf[a]) < thres) { r1 = a; break; } }
+      for (var b = 1; b < SIZE / 2; b++) { if (Math.abs(buf[SIZE - b]) < thres) { r2 = SIZE - b; break; } }
+      var sub = buf.slice(r1, r2), len = sub.length;
+      var c = new Float32Array(len);
+      for (var lag = 0; lag < len; lag++) {
+        for (var j = 0; j < len - lag; j++) c[lag] += sub[j] * sub[j + lag];
+      }
+      var d = 0;
+      while (d < len - 1 && c[d] > c[d + 1]) d++;
+      var maxval = -1, maxpos = -1;
+      for (var k = d; k < len; k++) {
+        if (c[k] > maxval) { maxval = c[k]; maxpos = k; }
+      }
+      return maxpos > 0 ? (sampleRate / maxpos) : -1;
+    }
+
+    function renderToolsTab() {
+      stopTuner();
+      var preset = AMP_PRESETS[state.selectedAmpPreset] || AMP_PRESETS.crunch;
+
+      var strButtons = [
+        { sTop: 5, lbl: '6 • Mi grave (E2)', hz: '82.4 Hz' },
+        { sTop: 4, lbl: '5 • La (A2)', hz: '110.0 Hz' },
+        { sTop: 3, lbl: '4 • Ré (D3)', hz: '146.8 Hz' },
+        { sTop: 2, lbl: '3 • Sol (G3)', hz: '196.0 Hz' },
+        { sTop: 1, lbl: '2 • Si (B3)', hz: '246.9 Hz' },
+        { sTop: 0, lbl: '1 • Mi aigu (E4)', hz: '329.6 Hz' }
+      ].map(function (st) {
+        var sel = tuner.activeStr === st.sTop;
+        return '<button type="button" class="btn ' + (sel ? 'btn-primary' : 'btn-soft') + ' btn-sm tune-str-btn" data-stop="' + st.sTop + '" style="justify-content:space-between;">'
+          + '<span>' + st.lbl + '</span><span style="opacity:0.75;font-size:11px;">' + st.hz + '</span>'
+          + '</button>';
+      }).join('');
+
+      var knobsSVG = Object.keys(preset.knobs).map(function (kName) {
+        var val = preset.knobs[kName]; // 0..10
+        var angle = -135 + (val / 10) * 270;
+        return '<div style="background:#0E121B;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;">'
+          + '<svg width="56" height="56" viewBox="0 0 60 60">'
+          + '  <circle cx="30" cy="30" r="23" fill="#151A24" stroke="rgba(255,255,255,0.18)" stroke-width="2.5"/>'
+          + '  <g transform="rotate(' + angle + ' 30 30)">'
+          + '    <line x1="30" y1="30" x2="30" y2="10" stroke="#FF4D6D" stroke-width="3.2" stroke-linecap="round"/>'
+          + '  </g>'
+          + '</svg>'
+          + '<div style="font-size:11.5px;font-weight:800;margin-top:2px;">' + kName + '</div>'
+          + '<div style="font-size:11px;color:#FF8FA3;font-weight:800;">' + val + ' / 10</div>'
+          + '</div>';
+      }).join('');
+
+      var html = ''
+        // ACCORDEUR 6 CORDES
+        + '<div class="card">'
+        + '  <div class="card-header">'
+        + '    <div><span class="eyebrow">Accordage Standard (E A D G B e)</span><h2 class="card-title">Accordeur Guitare Électrique</h2></div>'
+        + '    <button type="button" id="btn-mic-tuner" class="btn btn-indigo btn-sm">🎙️ Activer Micro</button>'
+        + '  </div>'
+        + '  <p class="card-desc" style="margin-bottom:12px;">Touche une corde pour entendre sa note de référence à l\'oreille, ou active le micro de l\'iPhone près de ton ampli :</p>'
+
+        + '  <div id="mic-Readout" class="hidden" style="background:#0E121B;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center;margin-bottom:12px;">'
+        + '    <div id="mic-note-lbl" style="font-size:26px;font-weight:900;color:#FFF;">Joue une corde…</div>'
+        + '    <div id="mic-hz-lbl" style="font-size:12px;color:var(--text-sec);margin-top:2px;">-- Hz</div>'
+        + '  </div>'
+
+        + '  <div class="grid-2" style="margin-bottom:10px;">' + strButtons + '</div>'
+        + '  <button type="button" id="btn-repeat-tone" class="btn btn-soft btn-sm" style="width:100%;">🔁 Faire sonner la corde sélectionnée en boucle</button>'
+        + '</div>'
+
+        // GUIDE VISUEL DES POTARDS D'AMPLI
+        + '<div class="card">'
+        + '  <span class="eyebrow" style="color:#6EE7B7;">Bien régler son vrai ampli</span>'
+        + '  <h2 class="card-title">Guide Visuel des Réglages d\'Ampli</h2>'
+        + '  <p class="card-desc" style="margin-bottom:11px;">Sélectionne un style pour voir exactement comment tourner les boutons (potards) sur le véritable ampli de sa guitare électrique :</p>'
+
+        + '  <div class="grid-2" style="margin-bottom:12px;">'
+        +      Object.keys(AMP_PRESETS).map(function (k) {
+                 return '<button type="button" class="pill-toggle amp-pre-btn' + (state.selectedAmpPreset === k ? ' active-coral' : '') + '" data-k="' + k + '" style="justify-content:center;padding:9px;">' + AMP_PRESETS[k].name + '</button>';
+               }).join('')
+        + '  </div>'
+
+        + '  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:10px;">' + knobsSVG + '</div>'
+        + '  <p class="card-desc" style="background:#0E121B;padding:11px 13px;border-radius:12px;border:1px solid var(--line);">💡 ' + esc(preset.desc) + ' <i>(Astuce : active aussi le bouton Gain/Overdrive sur son ampli pour les sons Crunch, Rock et Solo !)</i></p>'
+        + '</div>';
+
+      document.getElementById('app-main').innerHTML = html;
+
+      document.querySelectorAll('.tune-str-btn').forEach(function (b) {
+        b.onclick = function () {
+          tuner.activeStr = Number(b.getAttribute('data-stop'));
+          pluckString(tuner.activeStr, 0, 1.8, { force: true, tone: 'clean' });
+          renderToolsTab();
+        };
+      });
+
+      document.getElementById('btn-repeat-tone').onclick = function () {
+        var btn = document.getElementById('btn-repeat-tone');
+        if (tuner.repeatId) {
+          clearInterval(tuner.repeatId); tuner.repeatId = null;
+          btn.textContent = '🔁 Faire sonner la corde sélectionnée en boucle';
+          return;
+        }
+        pluckString(tuner.activeStr, 0, 1.8, { force: true, tone: 'clean' });
+        btn.textContent = '⏹ Arrêter la note en boucle';
+        tuner.repeatId = setInterval(function () {
+          pluckString(tuner.activeStr, 0, 1.8, { force: true, tone: 'clean' });
+        }, 1900);
+      };
+
+      document.getElementById('btn-mic-tuner').onclick = async function () {
+        var box = document.getElementById('mic-Readout');
+        if (tuner.micStream) {
+          stopTuner();
+          box.classList.add('hidden');
+          document.getElementById('btn-mic-tuner').textContent = '🎙️ Activer Micro';
+          return;
+        }
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showToast('Micro non disponible dans cet aperçu (fonctionne dans Safari HTTPS)');
+            return;
+          }
+          var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          tuner.micStream = stream;
+          var ctx = getAudioCtx();
+          var src = ctx.createMediaStreamSource(stream);
+          var analyser = ctx.createAnalyser();
+          analyser.fftSize = 2048;
+          src.connect(analyser);
+          var buf = new Float32Array(analyser.fftSize);
+
+          box.classList.remove('hidden');
+          document.getElementById('btn-mic-tuner').textContent = '⏹ Couper Micro';
+
+          var loopMic = function () {
+            if (!tuner.micStream) return;
+            analyser.getFloatTimeDomainData(buf);
+            var freq = autoCorrelatePitch(buf, ctx.sampleRate);
+            if (freq > 65 && freq < 420) {
+              var bestS = 0, bestDiff = 999;
+              STR_FREQS.forEach(function (sf, idx) {
+                if (Math.abs(freq - sf) < Math.abs(bestDiff)) { bestDiff = freq - sf; bestS = idx; }
+              });
+              var status = Math.abs(bestDiff) < 1.8 ? '✅ Accordé !' : (bestDiff < 0 ? '🔼 Trop grave (serre)' : '🔽 Trop aigu (desserre)');
+              var nEl = document.getElementById('mic-note-lbl');
+              var hEl = document.getElementById('mic-hz-lbl');
+              if (nEl) {
+                nEl.textContent = STR_NAMES[bestS] + ' • ' + status;
+                nEl.style.color = Math.abs(bestDiff) < 1.8 ? '#10B981' : '#FCD34D';
+              }
+              if (hEl) hEl.textContent = freq.toFixed(1) + ' Hz (cible ' + STR_FREQS[bestS] + ' Hz)';
+            }
+            tuner.micRaf = requestAnimationFrame(loopMic);
+          };
+          tuner.micRaf = requestAnimationFrame(loopMic);
+        } catch (_) {
+          showToast('Autorise le micro dans Safari pour l\'accordeur automatique.');
+        }
+      };
+
+      document.querySelectorAll('.amp-pre-btn').forEach(function (b) {
+        b.onclick = function () {
+          state.selectedAmpPreset = b.getAttribute('data-k');
+          state.toneMode = state.selectedAmpPreset === 'clean' ? 'clean' : 'overdrive';
+          syncHeaderControls();
+          strumChord(state.toneMode === 'clean' ? 'Em7' : 'E5', { forceNormal: true });
+          renderToolsTab();
+        };
+      });
+    }
+
+    // =====================================================================
+    // 10. ICÔNE iOS 180x180, MODALES & NAVIGATION GLOBALE
+    // =====================================================================
+    function generateTouchIcon() {
+      try {
+        var c = document.getElementById('icon-canvas');
+        var ctx = c.getContext('2d');
+        var g = ctx.createLinearGradient(0, 0, 180, 180);
+        g.addColorStop(0, '#FF4D6D');
+        g.addColorStop(1, '#6366F1');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 180, 180);
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(74, 126); ctx.lineTo(74, 48); ctx.lineTo(136, 36); ctx.lineTo(136, 114);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(56, 128, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(118, 116, 18, 0, Math.PI * 2); ctx.fill();
+
+        var url = c.toDataURL('image/png');
+        document.getElementById('dynamic-favicon').href = url;
+        document.getElementById('dynamic-apple-icon').href = url;
+      } catch (_) {}
+    }
+
+    function openModal(html) {
+      var root = document.getElementById('modal-root');
+      root.innerHTML = html;
+      root.classList.remove('hidden');
+      root.onclick = function (e) { if (e.target === root) closeModal(); };
+    }
+
+    function closeModal() {
+      var root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function syncHeaderControls() {
+      var song = getActiveSong();
+      document.getElementById('hdr-song-sub').textContent = song.title + ' • ' + song.bpm + ' BPM';
+
+      var tBtn = document.getElementById('btn-top-tone');
+      var isOD = state.toneMode === 'overdrive';
+      tBtn.className = 'pill-toggle ' + (isOD ? 'active-coral' : 'active-mint');
+      document.getElementById('top-tone-dot').textContent = isOD ? '⚡' : '✨';
+      document.getElementById('top-tone-lbl').textContent = isOD ? 'Overdrive' : 'Clean';
+
+      var pBtn = document.getElementById('btn-top-power');
+      pBtn.className = 'pill-toggle' + (state.powerMode ? ' active-amber' : '');
+      document.getElementById('top-power-lbl').textContent = state.powerMode ? 'Power 2 doigts' : 'Accords';
+
+      document.querySelectorAll('.tab-item').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === state.tab);
+      });
+    }
+
+    function renderApp() {
+      if (state.tab !== 'play') stopPlayback();
+      if (state.tab !== 'learn') stopAllExerciseTimers();
+      if (state.tab !== 'tools') stopTuner();
+
+      syncHeaderControls();
+
+      if (state.tab === 'play') renderPlayTab();
+      else if (state.tab === 'songs') renderSongsTab();
+      else if (state.tab === 'learn') renderLearnTab();
+      else if (state.tab === 'add') renderAddTab();
+      else renderToolsTab();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      generateTouchIcon();
+
+      document.getElementById('btn-top-tone').onclick = function () {
+        state.toneMode = state.toneMode === 'overdrive' ? 'clean' : 'overdrive';
+        saveState();
+        syncHeaderControls();
+        strumChord(state.toneMode === 'overdrive' ? 'E5' : 'Em7', { forceNormal: true });
+        showToast(state.toneMode === 'overdrive' ? 'Son Overdrive Rock activé ⚡' : 'Son Clean clair activé ✨');
+      };
+
+      document.getElementById('btn-top-power').onclick = function () {
+        state.powerMode = !state.powerMode;
+        saveState();
+        syncHeaderControls();
+        if (state.tab === 'play') renderPlayTab();
+        showToast(state.powerMode ? 'Mode Power Chords (2 doigts) activé 🤘' : 'Accords complets rétablis');
+      };
+
+      document.querySelectorAll('.tab-item').forEach(function (b) {
+        b.onclick = function () {
+          state.tab = b.getAttribute('data-tab');
+          renderApp();
+          window.scrollTo(0, 0);
+        };
+      });
+
+      var onFilePicked = async function (ev) {
+        var f = ev.target && ev.target.files && ev.target.files[0];
+        if (!f) return;
+        try { await handleUniversalFileImport(f); }
+        catch (err) { showToast(err && err.message ? err.message : 'Fichier non reconnu'); }
+      };
+      document.getElementById('file-importer').onchange = onFilePicked;
+      document.getElementById('json-importer').onchange = onFilePicked;
+
+      window.addEventListener('resize', function () {
+        if (state.tab === 'play' && !player.playing) drawTabCanvas(getActiveSong(), player.time);
+      });
+
+      renderApp();
+    });
+
+  })();
+  </script>
+<!-- FIN DU FICHIER RIFFFLOW v2.0 -->
+</body>
+</html>
